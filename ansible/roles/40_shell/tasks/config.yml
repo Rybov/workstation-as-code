@@ -1,6 +1,6 @@
 ---
-- name: Link shell config from this repo
-  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/link.yml"
+- name: Copy shell config from this repo
+  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/deploy.yml"
   vars:
-    link_items: "{{ shell_links }}"
-    link_root: "{{ role_path }}/files"
+    deploy_items: "{{ shell_files }}"
+    deploy_root: "{{ role_path }}/files"

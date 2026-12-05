@@ -13,6 +13,6 @@ network_packages:
 network_system_services:
   - NetworkManager
   - ufw
-network_links:
+network_files:
   - { src: networkmanager-dmenu, dest: .config/networkmanager-dmenu }
   - { src: nmtui, dest: .config/nmtui }

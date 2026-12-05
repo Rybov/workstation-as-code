@@ -5,7 +5,7 @@ Install only the base system; Ansible installs everything else (Hyprland stack i
 - Disk: the single virtio disk, whichever layout/filesystem you normally use
 - Bootloader: Limine (UEFI)
 - Hostname: `workstation-vm`
-- User: `jan` (must match `user` in `group_vars/all.yml`), with sudo
+- User: `jan` (must match `user` in `group_vars/all/main.yml`), with sudo
 - Profile: **Minimal** (not Hyprland, so Ansible stays the single source of truth)
 - Network: NetworkManager
 - Additional packages: `git ansible`

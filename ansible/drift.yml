@@ -1,0 +1,48 @@
+---
+# Read-only report. The roles are a baseline, not a mirror of this machine, so by default it only
+# lists baseline packages that are missing here (stale entries). Add -e drift_extras=true to also
+# list what is installed beyond the baseline. Nothing is changed. Run: ./taskw drift
+- name: Package drift report
+  hosts: workstation
+  gather_facts: false
+  vars:
+    drift_extras: false
+  tasks:
+    - name: Find role defaults
+      ansible.builtin.find:
+        paths: "{{ playbook_dir }}/roles"
+        patterns: main.yml
+        recurse: true
+      register: drift_defaults
+
+    - name: Load every role's defaults
+      ansible.builtin.include_vars:
+        file: "{{ item.path }}"
+      loop: "{{ drift_defaults.files | selectattr('path', 'search', '/defaults/main.yml$') | list }}"
+      loop_control:
+        label: "{{ item.path | dirname | dirname | basename }}"
+
+    - name: Read explicitly installed packages
+      ansible.builtin.command: pacman -Qqen
+      register: drift_installed
+      changed_when: false
+
+    - name: Collect declared packages
+      vars:
+        skipped_roles: "{{ [] if physical_machine | bool else ['hardware_packages', 'storage_packages'] }}"
+      ansible.builtin.set_fact:
+        drift_declared: >-
+          {{ drift_declared | default([])
+             + (lookup('ansible.builtin.vars', item) | dict2items | map(attribute='value') | flatten) }}
+      loop: "{{ query('ansible.builtin.varnames', '^[a-z]+_packages$') | difference(skipped_roles) }}"
+
+    - name: Compare
+      vars:
+        declared: "{{ drift_declared | unique | sort }}"
+        installed: "{{ drift_installed.stdout_lines | sort }}"
+      ansible.builtin.debug:
+        msg: >-
+          {{ ['In the baseline but not explicitly installed here (stale entry, or apply not run yet): '
+              ~ (declared | difference(installed) | string)]
+             + (['Installed here, not in the baseline (your own extras): ' ~ (installed | difference(declared) | string)]
+                if drift_extras | bool else []) }}

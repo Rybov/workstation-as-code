@@ -52,7 +52,7 @@ desktop_user_services:
   - xdg-user-dirs.service
   - gnome-keyring-daemon.socket
   - p11-kit-server.socket
-desktop_links:
+desktop_files:
   - { src: hypr, dest: .config/hypr }
   - { src: waybar, dest: .config/waybar }
   - { src: rofi, dest: .config/rofi }

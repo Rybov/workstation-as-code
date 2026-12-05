@@ -1,52 +1,50 @@
 ---
-# Symlink files/directories from a role into $HOME.
-# Inputs: link_items (list of {src, dest}) and link_root (directory holding the sources).
-# A real file or directory already at the destination is moved to <dest>.bak-<timestamp>
-# first, so nothing is deleted. Existing symlinks are simply replaced.
-- name: Ensure parent directories exist
-  ansible.builtin.file:
-    path: "{{ (home ~ '/' ~ item.dest) | dirname }}"
-    state: directory
-  loop: "{{ link_items }}"
+# Copy files/directories from a role into $HOME (real copies, nothing points back at this repo).
+# Inputs: deploy_items (list of {src, dest}) and deploy_root (directory holding the sources).
+# - A symlink at the destination (left by an older version of this playbook) is removed first,
+#   otherwise the copy would write through it into the repo. Only the link is removed.
+# - A file that differs from the repo version is saved as <name>.<id>~ next to it before being
+#   overwritten, so local edits are never lost. Files deleted from the repo are not deleted here.
+- name: Inspect sources
+  ansible.builtin.stat:
+    path: "{{ deploy_root }}/{{ item.src }}"
+  loop: "{{ deploy_items }}"
   loop_control:
-    label: "{{ item.dest }}"
+    label: "{{ item.src }}"
+  register: deploy_src
 
 - name: Inspect destinations
   ansible.builtin.stat:
     path: "{{ home }}/{{ item.dest }}"
     follow: false
-  loop: "{{ link_items }}"
+  loop: "{{ deploy_items }}"
   loop_control:
     label: "{{ item.dest }}"
-  register: link_stat
+  register: deploy_dest
 
-- name: Report real files that will be backed up
-  ansible.builtin.debug:
-    msg: "{{ home }}/{{ item.item.dest }} is not a symlink and will be moved to a .bak-* backup"
-  loop: "{{ link_stat.results }}"
-  loop_control:
-    label: "{{ item.item.dest }}"
-  when: ansible_check_mode and item.stat.exists and not item.stat.islnk
-
-- name: Back up real files in the way
-  ansible.builtin.command:
-    argv:
-      - mv
-      - --
-      - "{{ home }}/{{ item.item.dest }}"
-      - "{{ home }}/{{ item.item.dest }}.bak-{{ ansible_facts.date_time.iso8601_basic_short }}"
-  loop: "{{ link_stat.results }}"
-  loop_control:
-    label: "{{ item.item.dest }}"
-  when: item.stat.exists and not item.stat.islnk
-
-- name: Link into home
+- name: Remove old symlinks into the repo
   ansible.builtin.file:
-    src: "{{ link_root }}/{{ item.item.src }}"
-    dest: "{{ home }}/{{ item.item.dest }}"
-    state: link
-    force: true
-  loop: "{{ link_stat.results }}"
+    path: "{{ home }}/{{ item.item.dest }}"
+    state: absent
+  loop: "{{ deploy_dest.results }}"
   loop_control:
     label: "{{ item.item.dest }}"
-  when: not (ansible_check_mode and item.stat.exists and not item.stat.islnk)
+  when: item.stat.islnk | default(false)
+
+- name: Ensure parent directories exist
+  ansible.builtin.file:
+    path: "{{ (home ~ '/' ~ item.dest) | dirname }}"
+    state: directory
+  loop: "{{ deploy_items }}"
+  loop_control:
+    label: "{{ item.dest }}"
+
+- name: Copy files
+  ansible.builtin.copy:
+    src: "{{ deploy_root }}/{{ item.item.src }}{{ '/' if item.stat.isdir else '' }}"
+    dest: "{{ home }}/{{ item.item.dest }}"
+    backup: true
+    directory_mode: "0755"
+  loop: "{{ deploy_src.results }}"
+  loop_control:
+    label: "{{ item.item.dest }}"

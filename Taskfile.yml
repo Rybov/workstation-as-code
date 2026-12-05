@@ -1,6 +1,10 @@
 # https://taskfile.dev  (run `./taskw <name>`, or `task <name>` if go-task is installed)
 version: "3"
 
+includes:
+  vm:
+    taskfile: vm/Taskfile.yml
+
 tasks:
   default:
     desc: List tasks
@@ -27,3 +31,9 @@ tasks:
     interactive: true
     cmds:
       - ansible-playbook site.yml --ask-become-pass {{.CLI_ARGS}}
+
+  drift:
+    desc: Report packages that differ between the roles and this machine (read-only)
+    dir: ansible
+    cmds:
+      - ansible-playbook drift.yml {{.CLI_ARGS}}

@@ -8,8 +8,5 @@ shell_packages:
   search:
     - fd
     - fzf
-  parsers:
-    - tree-sitter-cli
-    - luarocks
-shell_links:
+shell_files:
   - { src: bashrc, dest: .bashrc }

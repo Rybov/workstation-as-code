@@ -21,5 +21,5 @@ hardware_system_services:
   - bluetooth
 hardware_user_services:
   - solaar.service
-hardware_links:
+hardware_files:
   - { src: systemd/user/solaar.service, dest: .config/systemd/user/solaar.service }

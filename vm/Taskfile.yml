@@ -1,0 +1,102 @@
+version: "3"
+
+vars:
+  DIR:
+    sh: echo "${VM_DIR:-$HOME/.local/share/workstation-vm}"
+  ISO: "{{.DIR}}/archlinux-x86_64.iso"
+  BASE: "{{.DIR}}/base.qcow2"
+  OVERLAY: "{{.DIR}}/overlay.qcow2"
+  VARS: "{{.DIR}}/OVMF_VARS.fd"
+  OVMF_CODE: /usr/share/edk2/x64/OVMF_CODE.4m.fd
+  OVMF_VARS_TEMPLATE: /usr/share/edk2/x64/OVMF_VARS.4m.fd
+  ISO_URL: https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso
+
+tasks:
+  setup:
+    desc: Install the host packages the VM needs (QEMU, UEFI firmware, ...)
+    interactive: true
+    cmds:
+      - sudo pacman -S --needed qemu-desktop edk2-ovmf archlinux-keyring python curl gnupg
+      - |
+        if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+          echo "warning: /dev/kvm is not accessible. Enable virtualization in the BIOS" >&2
+          echo "         and make sure your user can use it (group 'kvm')." >&2
+        fi
+
+  install:
+    desc: Boot the Arch ISO on a blank VM disk (run archinstall by hand)
+    interactive: true
+    cmds:
+      - mkdir -p "{{.DIR}}"
+      - task: download-iso
+      - '[ -f "{{.BASE}}" ] || qemu-img create -f qcow2 "{{.BASE}}" 60G'
+      - '[ -f "{{.VARS}}" ] || cp "{{.OVMF_VARS_TEMPLATE}}" "{{.VARS}}"'
+      - task: qemu
+        vars: { DISK: '-drive file={{.BASE}},if=virtio -cdrom {{.ISO}} -boot d' }
+
+  boot:
+    desc: Boot the installed VM on a throwaway overlay
+    interactive: true
+    cmds:
+      - '[ -f "{{.OVERLAY}}" ] || qemu-img create -f qcow2 -b "{{.BASE}}" -F qcow2 "{{.OVERLAY}}"'
+      - task: qemu
+        vars: { DISK: '-drive file={{.OVERLAY}},if=virtio' }
+
+  reset:
+    desc: Undo everything since archinstall (keeps the installed system, fast)
+    cmds:
+      - rm -f "{{.OVERLAY}}"
+      - echo "Overlay removed."
+
+  delete:
+    desc: Delete the whole VM including the installed system (needs archinstall again)
+    prompt: Delete the VM disks in {{.DIR}} (the ISO is kept)?
+    cmds:
+      - rm -f "{{.OVERLAY}}" "{{.BASE}}" "{{.VARS}}"
+      - echo "VM removed. Run vm:install to create a new one."
+
+  serve:
+    desc: Serve the working tree to the VM (for testing unpushed changes)
+    interactive: true
+    vars:
+      TMP:
+        sh: mktemp -d
+    cmds:
+      - defer: rm -rf "{{.TMP}}"
+      - tar -czf "{{.TMP}}/repo.tar.gz" -C "{{.ROOT_DIR}}" --exclude=.git --exclude=vm ansible
+      - echo "Serving on :8000 (the VM sees the host as 10.0.2.2). Ctrl-C to stop."
+      - cd "{{.TMP}}" && python -m http.server 8000 --bind 127.0.0.1
+
+  download-iso:
+    internal: true
+    cmds:
+      - '[ -f "{{.ISO}}" ] || { echo "Downloading Arch ISO..."; curl -L --fail -o "{{.ISO}}" "{{.ISO_URL}}"; }'
+      - '[ -f "{{.ISO}}.sig" ] || curl -L --fail -o "{{.ISO}}.sig" "{{.ISO_URL}}.sig"'
+      - task: verify-iso
+
+  verify-iso:
+    internal: true
+    cmds:
+      - |
+        gh=$(mktemp -d); chmod 700 "$gh"
+        GNUPGHOME=$gh gpg --dearmor < /usr/share/pacman/keyrings/archlinux.gpg > "$gh/keyring.gpg" 2>/dev/null
+        if GNUPGHOME=$gh gpgv --keyring "$gh/keyring.gpg" "{{.ISO}}.sig" "{{.ISO}}"; then
+          rm -rf "$gh"
+        else
+          rm -rf "$gh" "{{.ISO}}" "{{.ISO}}.sig"
+          echo "ISO signature check FAILED, removed the download." >&2
+          exit 1
+        fi
+
+  qemu:
+    internal: true
+    interactive: true
+    cmds:
+      - >-
+        qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6G
+        -drive if=pflash,format=raw,readonly=on,file={{.OVMF_CODE}}
+        -drive if=pflash,format=raw,file={{.VARS}}
+        -device virtio-vga-gl -display gtk,gl=on
+        -device virtio-net-pci,netdev=n0 -netdev user,id=n0
+        -device qemu-xhci -device usb-tablet
+        {{.DISK}}
