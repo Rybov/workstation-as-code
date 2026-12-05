@@ -19,8 +19,10 @@
   // Icons: Material Design set of the Nerd Font, value always after the icon.
   // Click opens the matching TUI in kitty: `exec kitty --title=<name> -e <name>`.
   "bluetooth": {
-    "format": "",
-    "format-disabled": "", // an empty format will hide the module
+    "format": "󰂯",
+    "format-on": "󰂯",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
     "format-connected": "󰂱 {num_connections}",
     "tooltip-format": "{controller_alias}\t{controller_address}",
     "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{device_enumerate}",
