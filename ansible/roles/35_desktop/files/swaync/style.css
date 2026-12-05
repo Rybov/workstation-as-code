@@ -36,6 +36,12 @@
   background: @dark-7;
 }
 
+.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked,
+.widget-buttons-grid > flowbox > flowboxchild > button.active {
+  background: @highlight;
+  color: @dark-9;
+}
+
 .notification-row {
   outline: none;
 }

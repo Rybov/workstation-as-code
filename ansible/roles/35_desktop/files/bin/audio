@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Audio helpers for the swaync control center.
+
+Usage: audio sink|source       pick the default output/input in rofi
+       audio mic-get|mic-set N|mic-muted|mic-mute true|false
+"""
+import json
+import subprocess
+import sys
+
+
+def run(*cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw).stdout
+
+
+def pick(kind):
+    devices = json.loads(run("pactl", "--format=json", "list", f"{kind}s"))
+    if kind == "source":
+        devices = [d for d in devices if not d.get("monitor_of_sink")]  # drop sink monitors
+    if not devices:
+        run("notify-send", "-a", "audio", f"No {kind} available")
+        return
+    default = run("pactl", f"get-default-{kind}").strip()
+    labels = [("* " if d["name"] == default else "  ") + d["description"] for d in devices]
+    answer = run("rofi", "-dmenu", "-i", "-p", f"Default {kind}", "-no-custom", "-format", "i",
+                 "-selected-row", str(next((i for i, d in enumerate(devices) if d["name"] == default), 0)),
+                 input="\n".join(labels)).strip()
+    if not answer:
+        return
+    name = devices[int(answer)]["name"]
+    run("pactl", f"set-default-{kind}", name)
+    if kind == "sink":  # move playing streams along, otherwise they stay on the old device
+        for stream in json.loads(run("pactl", "--format=json", "list", "sink-inputs")):
+            run("pactl", "move-sink-input", str(stream["index"]), name)
+
+
+def main():
+    cmd, args = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    if cmd in ("sink", "source"):
+        pick(cmd)
+    elif cmd == "mic-get":
+        print(round(float(run("wpctl", "get-volume", "@DEFAULT_SOURCE@").split()[1]) * 100))
+    elif cmd == "mic-set" and args:
+        run("wpctl", "set-volume", "@DEFAULT_SOURCE@", f"{int(float(args[0]))}%")
+    elif cmd == "mic-muted":
+        print("true" if "[MUTED]" in run("wpctl", "get-volume", "@DEFAULT_SOURCE@") else "false")
+    elif cmd == "mic-mute" and args:
+        run("wpctl", "set-mute", "@DEFAULT_SOURCE@", "1" if args[0] == "true" else "0")
+    else:
+        sys.exit(__doc__)
+
+
+main()

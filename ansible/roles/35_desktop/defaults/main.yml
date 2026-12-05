@@ -26,6 +26,8 @@ desktop_packages:
     - playerctl
   debug:
     - wev
+  night_light:
+    - hyprsunset
   lock:
     - hyprlock
     - hypridle
@@ -64,6 +66,9 @@ desktop_files:
   - { src: hypr, dest: .config/hypr }
   - { src: bin/brightness, dest: .local/bin/brightness }
   - { src: bin/power, dest: .local/bin/power }
+  - { src: bin/audio, dest: .local/bin/audio }
+  - { src: bin/nightlight, dest: .local/bin/nightlight }
+  - { src: bin/bluetooth, dest: .local/bin/bluetooth }
   - { src: waybar, dest: .config/waybar }
   - { src: swaync, dest: .config/swaync }
   - { src: rofi, dest: .config/rofi }

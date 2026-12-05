@@ -1,0 +1,13 @@
+#!/bin/sh
+# Usage: nightlight set true|false|status   (hyprsunset as the blue-light filter)
+TEMPERATURE=4000
+case "$1" in
+  status) pgrep -x hyprsunset >/dev/null && echo true || echo false ;;
+  set)
+    case "$2" in
+      true)  pgrep -x hyprsunset >/dev/null || setsid -f hyprsunset -t "$TEMPERATURE" >/dev/null 2>&1 ;;
+      false) pkill -x hyprsunset ;;
+      *) exit 1 ;;
+    esac ;;
+  *) echo "usage: nightlight set true|false | status" >&2; exit 1 ;;
+esac

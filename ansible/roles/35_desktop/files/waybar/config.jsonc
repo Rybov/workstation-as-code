@@ -1,7 +1,10 @@
 {
   "layer": "top",
   "modules-left": [
-    "hyprland/workspaces"
+    "hyprland/workspaces",
+    "cpu",
+    "memory",
+    "disk"
   ],
   "modules-center": [
     "clock"
@@ -11,9 +14,6 @@
     "hyprland/submap",
     "bluetooth",
     "network",
-    "cpu",
-    "memory",
-    "disk",
     "custom/notification"
   ],
   // Icons: Material Design set of the Nerd Font, value always after the icon.
