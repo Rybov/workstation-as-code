@@ -1,0 +1,7 @@
+---
+- name: Enable base system services
+  become: true
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+  loop: "{{ base_system_services }}"

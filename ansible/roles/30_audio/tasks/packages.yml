@@ -1,0 +1,6 @@
+---
+- name: Install audio packages
+  become: true
+  community.general.pacman:
+    name: "{{ audio_packages.values() | flatten | unique }}"
+    state: present

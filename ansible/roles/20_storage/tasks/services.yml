@@ -1,0 +1,7 @@
+---
+- name: Enable storage system services
+  become: true
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+  loop: "{{ storage_system_services }}"

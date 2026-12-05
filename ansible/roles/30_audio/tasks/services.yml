@@ -1,0 +1,8 @@
+---
+
+- name: Enable audio user services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    scope: user
+  loop: "{{ audio_user_services }}"

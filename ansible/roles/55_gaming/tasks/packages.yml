@@ -1,0 +1,6 @@
+---
+- name: Install gaming packages
+  become: true
+  community.general.pacman:
+    name: "{{ gaming_packages.values() | flatten | unique }}"
+    state: present

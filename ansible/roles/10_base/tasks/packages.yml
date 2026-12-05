@@ -1,0 +1,6 @@
+---
+- name: Install base packages
+  become: true
+  community.general.pacman:
+    name: "{{ base_packages.values() | flatten | unique }}"
+    state: present

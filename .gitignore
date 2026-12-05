@@ -1,0 +1,11 @@
+# Personal values and machine-specific generated files
+ansible/group_vars/all/local.yml
+ansible/roles/35_desktop/files/hypr/monitors.lua
+
+# Secrets that should never be committed
+*.retry
+*vault*
+*.pem
+*.key
+.env
+.env.*

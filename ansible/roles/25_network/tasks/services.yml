@@ -1,0 +1,7 @@
+---
+- name: Enable network system services
+  become: true
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+  loop: "{{ network_system_services }}"

@@ -1,0 +1,13 @@
+---
+# Desktop applications
+apps_packages:
+  browser:
+    - chromium
+  chat:
+    - discord
+  office:
+    - libreoffice-still
+  media:
+    - mpv
+    - obs-studio
+    - spotify-launcher

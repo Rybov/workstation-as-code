@@ -1,0 +1,6 @@
+-- Copy to monitors.lua (git-ignored) or set hypr_monitors in group_vars/all/local.yml.
+-- Find descriptions with: hyprctl monitors
+return {
+	left = "desc: Vendor Model Serial",
+	right = "desc: Vendor Model Serial",
+}

@@ -1,0 +1,9 @@
+---
+# Copy to local.yml (git-ignored) and fill in. Nothing here is committed.
+git_user_name: Your Name
+git_user_email: you@example.com
+
+# Optional: pin workspaces to monitors. Find descriptions with `hyprctl monitors`.
+# hypr_monitors:
+#   left: "desc: Vendor Model Serial"
+#   right: "desc: Vendor Model Serial"

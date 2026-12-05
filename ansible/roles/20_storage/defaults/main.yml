@@ -1,0 +1,13 @@
+---
+# Bare-metal only: filesystems, snapshots, zram
+storage_packages:
+  filesystems:
+    - btrfs-progs
+    - lvm2
+  snapshots:
+    - snapper
+  swap:
+    - zram-generator
+storage_system_services:
+  - snapper-timeline.timer
+  - snapper-cleanup.timer

@@ -1,0 +1,6 @@
+---
+- name: Install desktop packages
+  become: true
+  community.general.pacman:
+    name: "{{ desktop_packages.values() | flatten | unique }}"
+    state: present

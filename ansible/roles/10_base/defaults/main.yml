@@ -1,0 +1,17 @@
+---
+# Core system, time sync
+base_packages:
+  core:
+    - base
+    - base-devel
+    - linux
+    - linux-firmware
+    - sudo
+  tools:
+    - wget
+    - zip
+    - unzip
+    - man-pages
+    - vim
+base_system_services:
+  - systemd-timesyncd

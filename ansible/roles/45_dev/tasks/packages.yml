@@ -1,0 +1,6 @@
+---
+- name: Install dev packages
+  become: true
+  community.general.pacman:
+    name: "{{ dev_packages.values() | flatten | unique }}"
+    state: present

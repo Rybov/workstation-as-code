@@ -1,0 +1,10 @@
+---
+- name: Allow the user to use sudo
+  become: true
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/00_{{ user }}"
+    content: "{{ user }} ALL=(ALL) ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

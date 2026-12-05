@@ -1,0 +1,25 @@
+---
+# Bare-metal only: CPU/GPU, bootloader, disk health, bluetooth, peripherals
+hardware_packages:
+  cpu:
+    - amd-ucode
+  gpu:
+    - nvidia-open
+    - libva-nvidia-driver
+  boot:
+    - limine
+    - efibootmgr
+  disks:
+    - nvme-cli
+    - smartmontools
+  bluetooth:
+    - bluez
+    - bluetui
+  peripherals:
+    - solaar
+hardware_system_services:
+  - bluetooth
+hardware_user_services:
+  - solaar.service
+hardware_links:
+  - { src: systemd/user/solaar.service, dest: .config/systemd/user/solaar.service }

@@ -1,0 +1,6 @@
+---
+- name: Install shell packages
+  become: true
+  community.general.pacman:
+    name: "{{ shell_packages.values() | flatten | unique }}"
+    state: present

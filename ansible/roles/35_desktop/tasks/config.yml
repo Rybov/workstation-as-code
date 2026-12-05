@@ -1,0 +1,28 @@
+---
+- name: Ensure parent directories of desktop config exist
+  ansible.builtin.file:
+    path: "{{ (home ~ '/' ~ item.dest) | dirname }}"
+    state: directory
+  loop: "{{ desktop_links }}"
+
+- name: Render local Hyprland monitor layout
+  ansible.builtin.template:
+    src: monitors.lua.j2
+    dest: "{{ role_path }}/files/hypr/monitors.lua"
+    mode: "0644"
+  when: hypr_monitors.left is defined and hypr_monitors.right is defined
+
+- name: Link desktop config from this repo
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item.src }}"
+    dest: "{{ home }}/{{ item.dest }}"
+    state: link
+    force: true
+  loop: "{{ desktop_links }}"
+
+- name: Apply GTK appearance (dconf)
+  community.general.dconf:
+    key: "{{ item.key }}"
+    value: "{{ item.value }}"
+    state: present
+  loop: "{{ desktop_dconf | dict2items }}"

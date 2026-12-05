@@ -1,0 +1,19 @@
+---
+- name: Enable hardware system services
+  become: true
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+  loop: "{{ hardware_system_services }}"
+
+- name: Reload user systemd units
+  ansible.builtin.systemd:
+    daemon_reload: true
+    scope: user
+
+- name: Enable hardware user services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    scope: user
+  loop: "{{ hardware_user_services }}"

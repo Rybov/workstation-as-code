@@ -1,0 +1,14 @@
+---
+- name: Ensure parent directories of hardware config exist
+  ansible.builtin.file:
+    path: "{{ (home ~ '/' ~ item.dest) | dirname }}"
+    state: directory
+  loop: "{{ hardware_links }}"
+
+- name: Link hardware config from this repo
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item.src }}"
+    dest: "{{ home }}/{{ item.dest }}"
+    state: link
+    force: true
+  loop: "{{ hardware_links }}"

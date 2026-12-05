@@ -1,0 +1,6 @@
+---
+- name: Install apps packages
+  become: true
+  community.general.pacman:
+    name: "{{ apps_packages.values() | flatten | unique }}"
+    state: present

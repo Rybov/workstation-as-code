@@ -1,0 +1,6 @@
+---
+- name: Install network packages
+  become: true
+  community.general.pacman:
+    name: "{{ network_packages.values() | flatten | unique }}"
+    state: present

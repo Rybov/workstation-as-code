@@ -1,0 +1,18 @@
+---
+# PipeWire stack and codecs
+audio_packages:
+  pipewire:
+    - pipewire
+    - pipewire-alsa
+    - pipewire-jack
+    - pipewire-pulse
+    - wireplumber
+  codecs:
+    - gst-plugin-pipewire
+    - gst-libav
+  ui:
+    - pavucontrol
+audio_user_services:
+  - wireplumber.service
+  - pipewire.socket
+  - pipewire-pulse.socket

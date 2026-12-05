@@ -1,0 +1,18 @@
+---
+# NetworkManager, Wi-Fi, firewall
+network_packages:
+  manager:
+    - networkmanager
+    - wpa_supplicant
+    - iw
+  ui:
+    - network-manager-applet
+    - networkmanager-dmenu
+  firewall:
+    - ufw
+network_system_services:
+  - NetworkManager
+  - ufw
+network_links:
+  - { src: networkmanager-dmenu, dest: .config/networkmanager-dmenu }
+  - { src: nmtui, dest: .config/nmtui }

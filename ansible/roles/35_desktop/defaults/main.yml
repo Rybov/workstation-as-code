@@ -1,0 +1,67 @@
+---
+# Hyprland session: compositor, bar, launcher, terminal, files, fonts, keyring
+desktop_packages:
+  session:
+    - hyprland
+    - uwsm
+    - ly
+    - hyprpolkitagent
+    - xdg-desktop-portal-hyprland
+    - qt5-wayland
+    - qt6-wayland
+  shell:
+    - waybar
+    - rofi
+    - dunst
+    - kitty
+  screenshots:
+    - hyprshot
+    - grim
+    - slurp
+  keys:
+    - brightnessctl
+    - playerctl
+  debug:
+    - wev
+  keyring:
+    - gnome-keyring
+    - seahorse
+  files:
+    - nautilus
+    - sushi
+    - file-roller
+    - ffmpegthumbnailer
+    - gvfs-mtp
+    - gvfs-smb
+  theme:
+    - adw-gtk-theme
+    - xdg-desktop-portal-gtk   # passes color-scheme to GTK/Qt apps
+    - python-gobject           # needed by community.general.dconf
+  fonts:
+    - noto-fonts
+    - noto-fonts-cjk
+    - noto-fonts-emoji
+    - ttf-dejavu
+    - ttf-liberation
+    - ttf-jetbrains-mono-nerd
+desktop_system_services:
+  - ly@tty1.service
+desktop_user_services:
+  - hyprpolkitagent.service
+  - waybar.service
+  - xdg-user-dirs.service
+  - gnome-keyring-daemon.socket
+  - p11-kit-server.socket
+desktop_links:
+  - { src: hypr, dest: .config/hypr }
+  - { src: waybar, dest: .config/waybar }
+  - { src: rofi, dest: .config/rofi }
+  - { src: kitty, dest: .config/kitty }
+  - { src: systemd/user/waybar.service, dest: .config/systemd/user/waybar.service }
+  - { src: systemd/user/hyprpolkitagent.service.d, dest: .config/systemd/user/hyprpolkitagent.service.d }
+desktop_dconf:
+  /org/gnome/desktop/interface/gtk-theme: "'adw-gtk3'"
+  /org/gnome/desktop/interface/color-scheme: "'prefer-dark'"
+  /org/gnome/desktop/interface/cursor-theme: "'default'"
+  /org/gnome/desktop/interface/cursor-size: "24"
+  /org/gnome/desktop/interface/monospace-font-name: "'JetBrainsMono Nerd Font 11'"

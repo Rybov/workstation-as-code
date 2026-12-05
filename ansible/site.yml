@@ -1,0 +1,21 @@
+---
+- name: Workstation configuration
+  hosts: workstation
+  pre_tasks:
+    - name: Refresh pacman database
+      become: true
+      community.general.pacman:
+        update_cache: true
+      tags: [always]
+  # Role directories are numbered in apply order; variables and tags use the plain name.
+  roles:
+    - { role: 10_base, tags: [base] }
+    - { role: 15_hardware, tags: [hardware], when: physical_machine | bool }
+    - { role: 20_storage, tags: [storage, hardware], when: physical_machine | bool }
+    - { role: 25_network, tags: [network] }
+    - { role: 30_audio, tags: [audio] }
+    - { role: 35_desktop, tags: [desktop] }
+    - { role: 40_shell, tags: [shell] }
+    - { role: 45_dev, tags: [dev] }
+    - { role: 50_apps, tags: [apps] }
+    - { role: 55_gaming, tags: [gaming] }

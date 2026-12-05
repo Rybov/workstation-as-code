@@ -1,0 +1,6 @@
+---
+- name: Install hardware packages
+  become: true
+  community.general.pacman:
+    name: "{{ hardware_packages.values() | flatten | unique }}"
+    state: present

@@ -1,0 +1,29 @@
+---
+- name: Ensure parent directories of network config exist
+  ansible.builtin.file:
+    path: "{{ (home ~ '/' ~ item.dest) | dirname }}"
+    state: directory
+  loop: "{{ network_links }}"
+
+- name: Link network config from this repo
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item.src }}"
+    dest: "{{ home }}/{{ item.dest }}"
+    state: link
+    force: true
+  loop: "{{ network_links }}"
+
+- name: Set ufw default policies
+  become: true
+  community.general.ufw:
+    direction: "{{ item.direction }}"
+    policy: "{{ item.policy }}"
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }
+    - { direction: routed, policy: deny }
+
+- name: Enable ufw
+  become: true
+  community.general.ufw:
+    state: enabled

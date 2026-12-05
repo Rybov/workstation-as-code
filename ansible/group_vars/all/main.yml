@@ -1,0 +1,13 @@
+---
+user: jan
+home: "/home/{{ user }}"
+
+# Personal values live in group_vars/all/local.yml (git-ignored).
+# Copy local.yml.example to local.yml and fill it in.
+git_user_name: ""
+git_user_email: ""
+hypr_monitors: {}
+
+# Set to false when testing in a VM: skips roles tagged "hardware"
+# (microcode, GPU driver, bootloader, storage, snapshots, zram, bluetooth, solaar).
+physical_machine: true

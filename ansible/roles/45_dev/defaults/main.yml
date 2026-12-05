@@ -1,0 +1,22 @@
+---
+# Development: git, containers, editor, cloud CLIs, language managers
+dev_packages:
+  git:
+    - git
+    - lazygit
+  containers:
+    - docker
+    - docker-compose
+    - lazydocker
+  editor:
+    - code
+  cloud:
+    - terraform
+    - aws-cli-v2
+  runtimes:
+    - pyenv
+    - uv
+    - python-pipx
+    - nvm
+dev_system_services:
+  - docker

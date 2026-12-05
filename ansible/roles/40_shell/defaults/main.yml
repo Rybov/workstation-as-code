@@ -1,0 +1,15 @@
+---
+# Bash and command-line utilities
+shell_packages:
+  monitors:
+    - btop
+    - htop
+    - fastfetch
+  search:
+    - fd
+    - fzf
+  parsers:
+    - tree-sitter-cli
+    - luarocks
+shell_links:
+  - { src: bashrc, dest: .bashrc }
