@@ -1,11 +1,6 @@
 ---
 # Bare-metal only: CPU/GPU, bootloader, disk health, bluetooth, peripherals
 hardware_packages:
-  cpu:
-    - amd-ucode
-  gpu:
-    - nvidia-open
-    - libva-nvidia-driver
   boot:
     - limine
     - efibootmgr
@@ -17,19 +12,32 @@ hardware_packages:
     - bluetui
   display:
     - ddcutil   # monitor brightness over DDC/CI (bin/brightness)
-  peripherals:
-    - solaar
+  peripherals: "{{ ['solaar'] if hardware_solaar_enabled else [] }}"
+# CPU microcode and GPU drivers. `auto` detects them from /proc/cpuinfo and the PCI bus.
+hardware_cpu_vendor: auto            # auto | amd | intel | none
+hardware_gpu_vendors: auto           # auto | a list of nvidia, amd, intel | []
+hardware_cpu_packages:
+  amd: [amd-ucode]
+  intel: [intel-ucode]
+hardware_gpu_packages:
+  nvidia: [nvidia-open, libva-nvidia-driver]
+  amd: [vulkan-radeon, libva-mesa-driver]      # mesa itself comes in with the desktop stack
+  intel: [vulkan-intel, intel-media-driver]
+
+hardware_esp_path: /boot             # where the EFI system partition is mounted (Limine pacman hook)
+hardware_solaar_enabled: true        # Logitech devices (solaar + MX Keys rules)
+
 hardware_system_services:
   - bluetooth
-hardware_user_services:
-  - solaar.service
-hardware_files:
-  - { src: systemd/user/solaar.service, dest: .config/systemd/user/solaar.service }
-  - { src: solaar/rules.yaml, dest: .config/solaar/rules.yaml }   # MX Keys: Screen Capture -> Print, Screen Lock -> lock-session
+hardware_user_services: "{{ ['solaar.service'] if hardware_solaar_enabled else [] }}"
+# MX Keys rules: Screen Capture -> Print, Screen Lock -> lock-session
+hardware_files: >-
+  {{ [{'src': 'systemd/user/solaar.service', 'dest': '.config/systemd/user/solaar.service'},
+      {'src': 'solaar/rules.yaml', 'dest': '.config/solaar/rules.yaml'}]
+     if hardware_solaar_enabled else [] }}
 # Copied to absolute paths under /etc (root-owned).
 # `module:` = deploy only when a PCI device on this machine uses that kernel module.
 hardware_system_files:
   - { src: system/modprobe.d/mt7921e.conf, dest: /etc/modprobe.d/mt7921e.conf, module: mt7921e }  # Wi-Fi: disable ASPM
-  - { src: system/pacman.d/hooks/99-limine.hook, dest: /etc/pacman.d/hooks/99-limine.hook }   # redeploy Limine to the ESP on upgrade
   - { src: system/modules-load.d/i2c-dev.conf, dest: /etc/modules-load.d/i2c-dev.conf }   # /dev/i2c-* for ddcutil
   - { src: system/udev/rules.d/45-ddcutil-i2c.rules, dest: /etc/udev/rules.d/45-ddcutil-i2c.rules }   # i2c access for the logged-in user

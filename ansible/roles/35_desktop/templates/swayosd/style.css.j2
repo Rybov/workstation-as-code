@@ -1,11 +1,11 @@
 /* Same palette as waybar/style.css */
-@define-color highlight rgba(117, 241, 250, 1);
-@define-color dark-9 rgba(24, 24, 27, 1);
-@define-color dark-7 rgba(63, 63, 70, 1);
+@define-color highlight {{ desktop_theme.highlight }};
+@define-color dark-9 {{ desktop_theme.dark_9 }};
+@define-color dark-7 {{ desktop_theme.dark_7 }};
 
 window#osd {
   padding: 16px 24px;
-  border-radius: 32px;
+  border-radius: {{ desktop_theme.radius.window }};
   border: 1px solid @dark-7;
   background: @dark-9;
 }
@@ -22,12 +22,12 @@ window#osd image:disabled {
 
 window#osd trough {
   min-height: 8px;
-  border-radius: 999px;
+  border-radius: {{ desktop_theme.radius.pill }};
   background: @dark-7;
 }
 
 window#osd progress {
   min-height: 8px;
-  border-radius: 999px;
+  border-radius: {{ desktop_theme.radius.pill }};
   background: @highlight;
 }

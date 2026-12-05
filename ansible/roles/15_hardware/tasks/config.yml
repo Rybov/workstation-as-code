@@ -5,6 +5,20 @@
     deploy_items: "{{ hardware_files }}"
     deploy_root: "{{ role_path }}/files"
 
+- name: Ensure the pacman hooks directory exists
+  become: true
+  ansible.builtin.file:
+    path: /etc/pacman.d/hooks
+    state: directory
+    mode: "0755"
+
+- name: Redeploy Limine to the ESP on upgrade (pacman hook)
+  become: true
+  ansible.builtin.template:
+    src: 99-limine.hook.j2
+    dest: /etc/pacman.d/hooks/99-limine.hook
+    mode: "0644"
+
 - name: Detect kernel modules for the PCI devices in this machine
   ansible.builtin.shell:
     cmd: |

@@ -64,7 +64,7 @@
         "today": "<span color='#75f1fa'><b>{}</b></span>" // = @highlight in style.css (pango can't use CSS variables)
       }
     },
-    "on-click": "exec chromium --app=https://calendar.google.com"
+    "on-click": "exec {{ desktop_browser }} --app={{ desktop_calendar_url }}"
   },
   // Needs swaync running; swaync-client -swb streams JSON on every change
   // (class: notification / none / dnd-*, text: unread count).

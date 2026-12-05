@@ -1,6 +1,34 @@
 ---
+- name: Detect CPU and GPU vendors
+  ansible.builtin.shell:
+    cmd: |
+      grep -m1 -o 'AuthenticAMD\|GenuineIntel' /proc/cpuinfo
+      for d in /sys/bus/pci/devices/*; do
+        case "$(cat "$d/class")" in 0x03*) echo "pci:$(cat "$d/vendor")" ;; esac
+      done
+    executable: /bin/bash
+  register: hardware_detected
+  changed_when: false
+  check_mode: false
+
+- name: Work out which CPU and GPU packages apply
+  vars:
+    detected_cpu: "{{ {'AuthenticAMD': 'amd', 'GenuineIntel': 'intel'}[hardware_detected.stdout_lines[0]] | default('none') }}"
+    detected_gpus: >-
+      {{ hardware_detected.stdout_lines | select('match', '^pci:') | map('regex_replace', '^pci:', '')
+         | map('extract', {'0x10de': 'nvidia', '0x1002': 'amd', '0x8086': 'intel'}) | select('defined') | unique | list }}
+    cpu: "{{ detected_cpu if hardware_cpu_vendor == 'auto' else hardware_cpu_vendor }}"
+    gpus: "{{ detected_gpus if hardware_gpu_vendors == 'auto' else hardware_gpu_vendors }}"
+  ansible.builtin.set_fact:
+    hardware_cpu_install: "{{ hardware_cpu_packages[cpu] | default([]) }}"
+    hardware_gpu_install: "{{ gpus | map('extract', hardware_gpu_packages) | flatten }}"
+
+- name: Show detected CPU and GPU packages
+  ansible.builtin.debug:
+    msg: "CPU: {{ hardware_cpu_install }}  GPU: {{ hardware_gpu_install }}"
+
 - name: Install hardware packages
   become: true
   community.general.pacman:
-    name: "{{ hardware_packages.values() | flatten | unique }}"
+    name: "{{ (hardware_packages.values() | flatten + hardware_cpu_install + hardware_gpu_install) | unique }}"
     state: present

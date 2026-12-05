@@ -1,13 +1,13 @@
 /* Same palette, font and rounding as waybar/style.css and swaync/style.css */
 
 * {
-    font:   "JetBrainsMono Nerd Font Propo 14";
+    font:   "{{ desktop_font_ui }} 14";
 
-    highlight:  #75f1fa;
-    urgent:     #e35149;
-    dark-9:     #18181b;
-    dark-8:     #27272a;
-    dark-7:     #3f3f46;
+    highlight:  {{ desktop_theme.highlight }};
+    urgent:     {{ desktop_theme.urgent }};
+    dark-9:     {{ desktop_theme.dark_9 }};
+    dark-8:     {{ desktop_theme.dark_8 }};
+    dark-7:     {{ desktop_theme.dark_7 }};
 
     fg0:        #ffffff;
     fg1:        #000000;
@@ -25,7 +25,7 @@ window {
     background-color:   @dark-9;
     border:             1px;
     border-color:       @dark-7;
-    border-radius:      28px;
+    border-radius:      {{ desktop_theme.radius.window }};
 
     location:   center;
     width:      560px;
@@ -39,7 +39,7 @@ mainbox {
 
 inputbar {
     background-color:   @dark-8;
-    border-radius:      999px;
+    border-radius:      {{ desktop_theme.radius.pill }};
     padding:            12px 18px;
     spacing:            12px;
     children:           [ prompt, entry ];
@@ -57,7 +57,7 @@ entry {
 
 message {
     background-color:   @dark-8;
-    border-radius:      18px;
+    border-radius:      {{ desktop_theme.radius.card }};
     padding:            8px 16px;
 }
 
@@ -77,7 +77,7 @@ listview {
 element {
     padding:        10px 16px;
     spacing:        14px;
-    border-radius:  18px;
+    border-radius:  {{ desktop_theme.radius.card }};
 }
 
 element-icon {

@@ -2,6 +2,13 @@
 - name: Workstation configuration
   hosts: workstation
   pre_tasks:
+    - name: Refuse to run as root (configs are deployed into the user's home)
+      ansible.builtin.assert:
+        that: user != 'root'
+        fail_msg: >-
+          Run the playbook as your normal user (it asks for sudo itself), or set `user:` and `home:`
+          in group_vars/all/local.yml.
+      tags: [always]
     - name: Refresh pacman database and upgrade the system (never install on a stale database)
       become: true
       community.general.pacman:

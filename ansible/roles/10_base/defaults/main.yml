@@ -21,6 +21,7 @@ base_system_services:
   - reflector.timer
 
 # System settings. Override any of these in group_vars/all/local.yml.
+base_hostname: ""   # empty = leave the hostname alone (archinstall sets it)
 base_timezone: Europe/Warsaw
 base_locale: en_US.UTF-8
 base_console_keymap: pl

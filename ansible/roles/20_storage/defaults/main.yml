@@ -11,8 +11,8 @@ storage_packages:
 storage_system_services:
   - snapper-timeline.timer
   - snapper-cleanup.timer
-storage_system_files:
-  - { src: system/systemd/zram-generator.conf, dest: /etc/systemd/zram-generator.conf }
+storage_zram_algorithm: zstd
+storage_zram_size: ""      # e.g. "ram / 2"; empty = zram-generator default (min(ram / 2, 4 GiB))
 # snapper configs: name -> subvolume (created once with `snapper create-config`)
 storage_snapper_configs:
   root: /

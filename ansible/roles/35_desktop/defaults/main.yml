@@ -70,11 +70,8 @@ desktop_files:
   - { src: bin/power, dest: .local/bin/power }
   - { src: bin/bluetooth, dest: .local/bin/bluetooth }
   - { src: bin/nightlight, dest: .local/bin/nightlight }
-  - { src: waybar, dest: .config/waybar }
   - { src: swaync, dest: .config/swaync }
-  - { src: swayosd, dest: .config/swayosd }
   - { src: rofi, dest: .config/rofi }
-  - { src: kitty, dest: .config/kitty }
   - { src: systemd/user/waybar.service, dest: .config/systemd/user/waybar.service }
   - { src: systemd/user/swayosd.service, dest: .config/systemd/user/swayosd.service }
   - { src: systemd/user/hypridle.service, dest: .config/systemd/user/hypridle.service }
@@ -86,9 +83,49 @@ desktop_icon_aliases:
   - com.spotify.Client
 desktop_icon_alias_target: spotify-launcher
 desktop_icon_alias_sizes: ["48x48", "256x256"]
+# Config rendered from templates/ (variables below); `src` is relative to templates/, `dest` to $HOME.
+desktop_templates:
+  - { src: hypr/vars.lua.j2, dest: .config/hypr/vars.lua }
+  - { src: hypr/hypridle.conf.j2, dest: .config/hypr/hypridle.conf }
+  - { src: kitty/kitty.conf.j2, dest: .config/kitty/kitty.conf }
+  - { src: waybar/config.jsonc.j2, dest: .config/waybar/config.jsonc }
+  - { src: waybar/style.css.j2, dest: .config/waybar/style.css }
+  - { src: swaync/style.css.j2, dest: .config/swaync/style.css }
+  - { src: swayosd/style.css.j2, dest: .config/swayosd/style.css }
+  - { src: rofi/themes/pill-dark.rasi.j2, dest: .config/rofi/themes/pill-dark.rasi }
+
+# Preferences. Override any of these in group_vars/all/local.yml.
+desktop_kb_layout: pl
+desktop_terminal: kitty
+desktop_file_manager: nautilus
+desktop_browser: chromium
+desktop_calendar_url: https://calendar.google.com   # opened by the waybar clock, in desktop_browser's --app mode
+desktop_lock_timeout: 300        # seconds idle before the screen locks
+desktop_screen_off_delay: 30     # seconds after locking before the screens turn off
+
+# Fonts (the Nerd Font comes from ttf-jetbrains-mono-nerd in desktop_packages.fonts)
+desktop_font_ui: JetBrainsMono Nerd Font Propo
+desktop_font_mono: JetBrainsMono Nerd Font
+desktop_font_size: 11
+
+# One palette and one set of corner radii shared by waybar, swaync, swayosd, rofi, kitty and Hyprland.
+desktop_theme:
+  highlight: "#75f1fa"
+  urgent: "#e35149"
+  dark_9: "#18181b"
+  dark_8: "#27272a"
+  dark_7: "#3f3f46"
+  inactive: "#52525b"
+  radius:
+    small: 14px     # tooltips, small images
+    card: 18px      # bar pills, notifications, rows, windows (Hyprland rounding)
+    group: 24px     # grouped cards: media player, per-app volume
+    window: 28px    # panel, popups, launcher
+    pill: 999px     # fully round: buttons, sliders, input fields
+
 desktop_dconf:
   /org/gnome/desktop/interface/gtk-theme: "'adw-gtk3'"
   /org/gnome/desktop/interface/color-scheme: "'prefer-dark'"
   /org/gnome/desktop/interface/cursor-theme: "'default'"
   /org/gnome/desktop/interface/cursor-size: "24"
-  /org/gnome/desktop/interface/monospace-font-name: "'JetBrainsMono Nerd Font 11'"
+  /org/gnome/desktop/interface/monospace-font-name: "'{{ desktop_font_mono }} {{ desktop_font_size }}'"

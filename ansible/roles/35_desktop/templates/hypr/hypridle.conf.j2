@@ -4,15 +4,15 @@ general {
     after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = "on" })'
 }
 
-# Lock after 5 minutes idle
+# Lock after {{ desktop_lock_timeout }} s idle
 listener {
-    timeout = 300
+    timeout = {{ desktop_lock_timeout }}
     on-timeout = loginctl lock-session
 }
 
-# Screens off 30 s later; wake on any input
+# Screens off {{ desktop_screen_off_delay }} s later; wake on any input
 listener {
-    timeout = 330
+    timeout = {{ desktop_lock_timeout + desktop_screen_off_delay }}
     on-timeout = hyprctl dispatch 'hl.dsp.dpms({ action = "off" })'
     on-resume = hyprctl dispatch 'hl.dsp.dpms({ action = "on" })'
 }

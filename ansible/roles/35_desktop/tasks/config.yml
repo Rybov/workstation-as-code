@@ -12,9 +12,28 @@
     deploy_items: "{{ desktop_files }}"
     deploy_root: "{{ role_path }}/files"
 
+- name: Ensure parent directories exist (templates)
+  ansible.builtin.file:
+    path: "{{ (home ~ '/' ~ item.dest) | dirname }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ desktop_templates }}"
+  loop_control:
+    label: "{{ item.dest }}"
+
+- name: Render desktop config from templates
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ home }}/{{ item.dest }}"
+    backup: true
+    mode: "0644"
+  loop: "{{ desktop_templates }}"
+  loop_control:
+    label: "{{ item.dest }}"
+
 - name: Create icon theme directories for icon aliases
   ansible.builtin.file:
-    path: "{{ ansible_facts['env']['HOME'] }}/.local/share/icons/hicolor/{{ item }}/apps"
+    path: "{{ home }}/.local/share/icons/hicolor/{{ item }}/apps"
     state: directory
     mode: "0755"
   loop: "{{ desktop_icon_alias_sizes }}"
@@ -22,7 +41,7 @@
 - name: Alias app icon names that notifications use (Spotify)
   ansible.builtin.file:
     src: "/usr/share/icons/hicolor/{{ item.0 }}/apps/{{ desktop_icon_alias_target }}.png"
-    dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/icons/hicolor/{{ item.0 }}/apps/{{ item.1 }}.png"
+    dest: "{{ home }}/.local/share/icons/hicolor/{{ item.0 }}/apps/{{ item.1 }}.png"
     state: link
     force: true
   loop: "{{ desktop_icon_alias_sizes | product(desktop_icon_aliases) | list }}"

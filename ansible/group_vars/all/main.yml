@@ -1,6 +1,9 @@
 ---
-user: jan
-home: "/home/{{ user }}"
+# The user that runs the playbook; configs are deployed into their home. Override both in local.yml
+# for a different account. Read from the environment so it also works in the playbooks that do not
+# gather facts (drift, backups).
+user: "{{ lookup('ansible.builtin.env', 'USER') }}"
+home: "{{ lookup('ansible.builtin.env', 'HOME') if user == lookup('ansible.builtin.env', 'USER') else '/home/' ~ user }}"
 
 # Personal values live in group_vars/all/local.yml (git-ignored).
 # Copy local.yml.example to local.yml and fill it in.

@@ -8,7 +8,35 @@ git_user_email: you@example.com
 #   left: "desc: Vendor Model Serial"
 #   right: "desc: Vendor Model Serial"
 
+# Optional: another account than the one running the playbook (default: $USER and $HOME)
+# user: someone
+# home: /home/someone
+
 # Optional: override system defaults (see roles/10_base/defaults/main.yml)
+# base_hostname: my-machine
 # base_timezone: Europe/Berlin
 # base_locale: en_US.UTF-8
 # base_console_keymap: us
+
+# Optional: hardware (see roles/15_hardware/defaults/main.yml). CPU/GPU are detected by default.
+# hardware_cpu_vendor: intel            # auto | amd | intel | none
+# hardware_gpu_vendors: [intel]         # auto | [nvidia, amd, intel] | []
+# hardware_esp_path: /efi
+# hardware_solaar_enabled: false
+# storage_zram_size: "ram / 2"
+
+# Optional: desktop preferences and theme (see roles/35_desktop/defaults/main.yml)
+# desktop_kb_layout: us
+# desktop_terminal: foot
+# desktop_browser: firefox
+# desktop_calendar_url: https://calendar.google.com
+# desktop_lock_timeout: 600
+# desktop_font_size: 12
+# desktop_theme:                        # overrides the whole mapping, so copy all keys
+#   highlight: "#f5c2e7"
+#   urgent: "#e35149"
+#   dark_9: "#18181b"
+#   dark_8: "#27272a"
+#   dark_7: "#3f3f46"
+#   inactive: "#52525b"
+#   radius: { small: 8px, card: 10px, group: 12px, window: 16px, pill: 999px }

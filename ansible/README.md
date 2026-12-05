@@ -19,7 +19,8 @@ ansible/
 └── roles/<NN>_<name>/        # NN = apply order (steps of 5, leaves room to insert)
     ├── defaults/main.yml     # <name>_packages (groups), _system_services, _user_services, _files
     ├── tasks/                # main.yml imports packages.yml, config.yml, services.yml
-    └── files/                # config copied into $HOME (only if the role has any)
+    ├── files/                # static config copied into $HOME (only if the role has any)
+    └── templates/            # config rendered from variables (palette, fonts, keyboard layout, ...)
 ```
 
 | Role | Contents |
@@ -52,6 +53,23 @@ cp ansible/group_vars/all/local.yml.example ansible/group_vars/all/local.yml
 Without them the playbook still runs: git identity is skipped and monitors are auto-placed.
 System defaults (timezone, locale, keymap, mirror countries) live in `roles/10_base/defaults/main.yml`
 and can be overridden in `local.yml`. No secrets (`.ssh`, `.gnupg`, tokens) belong in this repo.
+
+## Variables instead of hardcoded values
+
+Everything that differs between people or machines is a variable with a default in the role's
+`defaults/main.yml`; override it in `group_vars/all/local.yml` (see `local.yml.example` for all of them).
+
+| Area | Variables |
+|---|---|
+| Account | `user`, `home` (default: the user running the playbook; the playbook refuses to run as root) |
+| System | `base_hostname`, `base_timezone`, `base_locale`, `base_console_keymap`, `base_mirror_countries` |
+| Hardware | `hardware_cpu_vendor`, `hardware_gpu_vendors` (both `auto`-detected), `hardware_esp_path`, `hardware_solaar_enabled`, `storage_zram_*` |
+| Desktop | `desktop_kb_layout`, `desktop_terminal`, `desktop_file_manager`, `desktop_browser`, `desktop_calendar_url`, `desktop_lock_timeout`, fonts |
+| Theme | `desktop_theme` (palette + corner radii) feeds waybar, swaync, swayosd, rofi, kitty and Hyprland rounding |
+
+Files that use these variables are Jinja templates in `roles/<role>/templates/` and are rendered into
+`$HOME` (or `/etc`) by `apply`; plain files stay in `files/`. Edit the template, not the rendered file.
+Not variables on purpose: the Limine config and LVM/btrfs layout from archinstall (see `vm/archinstall-notes.md`).
 
 ## Behavior to know
 

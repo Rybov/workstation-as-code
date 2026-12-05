@@ -1,9 +1,14 @@
 ---
-- name: Copy storage system files (zram)
-  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/deploy_system.yml"
-  vars:
-    system_items: "{{ storage_system_files }}"
-    deploy_root: "{{ role_path }}/files"
+- name: Configure zram swap
+  become: true
+  ansible.builtin.template:
+    src: zram-generator.conf.j2
+    dest: /etc/systemd/zram-generator.conf
+    owner: root
+    group: root
+    mode: "0644"
+    trim_blocks: true
+  register: system_copy
 
 - name: Reload systemd so zram-generator creates its units
   become: true

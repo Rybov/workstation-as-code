@@ -9,6 +9,12 @@
     mode: "0440"
     validate: /usr/sbin/visudo -cf %s
 
+- name: Set hostname
+  become: true
+  ansible.builtin.hostname:
+    name: "{{ base_hostname }}"
+  when: base_hostname | length > 0
+
 - name: Set system timezone
   become: true
   community.general.timezone:

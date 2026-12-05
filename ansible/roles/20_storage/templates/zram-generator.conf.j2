@@ -1,0 +1,5 @@
+[zram0]
+compression-algorithm = {{ storage_zram_algorithm }}
+{% if storage_zram_size | length > 0 %}
+zram-size = {{ storage_zram_size }}
+{% endif %}

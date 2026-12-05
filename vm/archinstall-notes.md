@@ -5,7 +5,8 @@ Install only the base system; Ansible installs everything else (Hyprland stack i
 - Disk: the single virtio disk, whichever layout/filesystem you normally use
 - Bootloader: Limine (UEFI)
 - Hostname: `workstation-vm`
-- User: `jan` (must match `user` in `group_vars/all/main.yml`), with sudo
+- User: any name, with sudo. Run the playbook as that user; `user` and `home` are read from the environment
+  (override them in `group_vars/all/local.yml` only if you must run it from another account)
 - Profile: **Minimal** (not Hyprland, so Ansible stays the single source of truth)
 - Network: NetworkManager
 - Additional packages: `git ansible`
@@ -21,3 +22,21 @@ cmdline: root=/dev/ArchinstallVg/root zswap.enabled=0 rootflags=subvol=@ rw root
 ```
 
 `zswap.enabled=0` is intentional: swap is handled by zram (`storage` role).
+
+## Growing the root volume (LVM layouts)
+
+archinstall may size the root logical volume far below the disk (e.g. 5 GB on a 60 GB disk).
+Check with `lsblk` and `sudo vgs`, then give the rest to root and grow the filesystem in one step:
+
+```bash
+sudo pvresize /dev/vda2                          # no-op if the PV already fills the partition
+sudo lvextend -r -l +100%FREE /dev/<vg>/<lv>     # -r also resizes btrfs/ext4/xfs
+```
+
+`<vg>/<lv>` comes from `findmnt -no SOURCE /`.
+
+## VM size
+
+`./taskw vm:install` creates a 60 GB disk and boots with 4 CPUs and 6 GB RAM. Change them with
+environment variables: `VM_DISK_SIZE`, `VM_CPUS`, `VM_RAM`, `VM_ISO_URL`, `VM_SERVE_PORT`, `VM_DIR`,
+`VM_OVMF_CODE`, `VM_OVMF_VARS`.

@@ -1,12 +1,12 @@
-@define-color highlight rgba(117, 241, 250, 1);
-@define-color urgent rgba(227, 81, 73, 1);
-@define-color dark-9 rgba(24, 24, 27, 1);
-@define-color dark-8 rgba(39, 39, 42, 1);
-@define-color dark-7 rgba(63, 63, 70, 1);
+@define-color highlight {{ desktop_theme.highlight }};
+@define-color urgent {{ desktop_theme.urgent }};
+@define-color dark-9 {{ desktop_theme.dark_9 }};
+@define-color dark-8 {{ desktop_theme.dark_8 }};
+@define-color dark-7 {{ desktop_theme.dark_7 }};
 
 * {
   /* the icons come from the Nerd Font (ttf-jetbrains-mono-nerd) */
-  font-family: JetBrainsMono Nerd Font Propo;
+  font-family: {{ desktop_font_ui }};
   font-size: 20px;
 }
 
@@ -31,7 +31,7 @@ window#waybar {
 #memory,
 #disk,
 #custom-notification {
-  border-radius: 18px;
+  border-radius: {{ desktop_theme.radius.card }};
   padding: 5px 12px;
   margin: 5px;
   background: @dark-8;
@@ -71,7 +71,7 @@ window#waybar {
 
 tooltip {
   background: @dark-9;
-  border-radius: 14px;
+  border-radius: {{ desktop_theme.radius.small }};
 }
 
 tooltip label {
