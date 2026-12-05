@@ -114,13 +114,6 @@
   border-radius: 18px;
 }
 
-.widget-mpris {
-  background: @dark-8;
-  border-radius: 999px;
-  margin: 8px;
-  padding: 8px;
-}
-
 .notification-group-headers,
 .notification-group-icon {
   color: white;
@@ -162,35 +155,6 @@
 .notification .body-image {
   border-radius: 14px;
   margin-right: 8px;
-}
-
-.widget-mpris-player {
-  padding: 8px;
-  margin: 0;
-}
-
-.widget-mpris-album-art {
-  border-radius: 18px;
-}
-
-.widget-mpris-title {
-  font-weight: 700;
-  font-size: 16px;
-}
-
-.widget-mpris-subtitle {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.widget-mpris button {
-  border-radius: 999px;
-  background: transparent;
-  border: none;
-}
-
-.widget-mpris button:hover {
-  background: @dark-7;
 }
 
 /* Volume widget: expand button + per-app source list */
@@ -247,4 +211,73 @@
 .per-app-volume row label {
   font-size: 14px;
   color: rgba(255, 255, 255, 0.85);
+}
+
+/* Media player: one rounded card, blurred cover as background */
+.widget-mpris {
+  background: transparent;
+  margin: 4px 8px 0;
+  padding: 0;
+}
+
+.widget-mpris .widget-mpris-player {
+  background: @dark-8;
+  border-radius: 24px;
+  margin: 4px;
+  padding: 0;
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .mpris-background {
+  border-radius: 24px;
+  filter: blur(24px);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  border-radius: 24px;
+  padding: 16px;
+  background-color: rgba(24, 24, 27, 0.78);
+}
+
+.widget-mpris .widget-mpris-album-art {
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+.widget-mpris-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.widget-mpris-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  min-width: 0;
+  padding: 6px 10px;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* prev / next player arrows on the sides */
+.widget-mpris > box > button {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: white;
+}
+
+.widget-mpris > box > button:hover {
+  background: @dark-7;
+}
+
+.widget-mpris > box > button:disabled {
+  opacity: 0.3;
 }
