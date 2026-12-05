@@ -94,8 +94,6 @@ umount /mnt2 /mnt
 
 Reboot. When the system works, remove the old tree (from the live USB or after mounting the top level again): `btrfs subvolume delete /mnt/@.broken`. `/home` and your other subvolumes were never touched, so files saved since the snapshot stay. Packages installed since then disappear, and `/etc` returns to its state at `N`.
 
-This procedure has not been tried on this machine: run it once, from a live USB with a spare snapshot, before you depend on it. `snapper rollback` is deliberately not used; it only works with the openSUSE subvolume layout, and this system boots `rootflags=subvol=@`.
-
 ### Housekeeping
 
 ```
