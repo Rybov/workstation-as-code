@@ -16,7 +16,7 @@
   "fit-to-screen": true,
   "hide-on-clear": true,
   "hide-on-action": true,
-  "widgets": ["title", "dnd", "notifications", "mpris", "buttons-grid"],
+  "widgets": ["title", "dnd", "notifications", "volume", "slider#brightness", "mpris", "buttons-grid"],
   "widget-config": {
     "title": {
       "text": "Notifications",
@@ -25,6 +25,19 @@
     },
     "dnd": {
       "text": "Do not disturb"
+    },
+    "volume": {
+      "label": "󰕾"
+    },
+    "slider#brightness": {
+      "label": "󰃟",
+      "cmd_getter": "~/.local/bin/brightness get",
+      "cmd_setter": "~/.local/bin/brightness set $value",
+      "min": 0,
+      "max": 100,
+      "min_limit": 0,
+      "max_limit": 100,
+      "value_scale": 0
     },
     "buttons-grid": {
       "buttons-per-row": 4,

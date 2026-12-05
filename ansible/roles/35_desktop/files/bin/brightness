@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import fcntl
 import json
 import os
 import re
@@ -95,24 +96,40 @@ def worker():
             return
 
 
-def step(delta):
+def set_level(compute):
+    """Set the target to compute(current) (clamped to 0-100) and start a worker."""
     if not shutil.which("ddcutil"):
-        return fallback(delta)
+        return fallback(compute)
     with lock("ddc-state.lock"):  # guards the read-modify-write of the target
         bus_list = buses()
         if not bus_list:
             BUSES.unlink(missing_ok=True)
-            return fallback(delta)
-        level = max(0, min(100, target_level(bus_list) + delta))
+            return fallback(compute)
+        level = max(0, min(100, compute(target_level(bus_list))))
         TARGET.write_text(str(level))
     refresh_waybar()  # show the new value right away
     subprocess.Popen([sys.argv[0], "--worker"], start_new_session=True,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def fallback(delta):
-    sign = "+" if delta > 0 else "-"
-    subprocess.run(["brightnessctl", "-e4", "-n2", "set", f"{abs(delta)}%{sign}"])
+def step(delta):
+    set_level(lambda current: current + delta)
+
+
+def get():
+    """Print the current level (for the swaync slider)."""
+    level = read_int(TARGET)
+    if level is None and shutil.which("ddcutil"):
+        with lock("ddc-state.lock"):
+            bus_list = buses()
+            level = target_level(bus_list) if bus_list else None
+    print(level if level is not None else 50)
+
+
+def fallback(compute):
+    """No DDC monitors (laptop panel): use brightnessctl."""
+    current = int(run(["brightnessctl", "-m"]).split(",")[3].rstrip("%") or 50)
+    subprocess.run(["brightnessctl", "-e4", "-n2", "set", f"{max(0, min(100, compute(current)))}%"])
 
 
 def status():
@@ -134,12 +151,17 @@ def main():
         step(STEP)
     elif cmd == "down":
         step(-STEP)
+    elif cmd == "set" and len(sys.argv) > 2:
+        level = int(float(sys.argv[2]))
+        set_level(lambda _: level)
+    elif cmd == "get":
+        get()
     elif cmd == "status":
         status()
     elif cmd == "--worker":
         worker()
     else:
-        sys.exit(f"usage: {os.path.basename(sys.argv[0])} up|down|status")
+        sys.exit(f"usage: {os.path.basename(sys.argv[0])} up|down|set N|get|status")
 
 
 if __name__ == "__main__":

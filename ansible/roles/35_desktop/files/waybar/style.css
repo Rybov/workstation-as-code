@@ -30,9 +30,7 @@ window#waybar {
 #cpu,
 #memory,
 #disk,
-#custom-brightness,
-#custom-notification,
-#volume {
+#custom-notification {
   border-radius: 8px;
   padding: 5px 8px;
   margin: 5px;
@@ -50,9 +48,7 @@ window#waybar {
 #cpu:hover,
 #memory:hover,
 #disk:hover,
-#custom-brightness:hover,
-#custom-notification:hover,
-#volume:hover {
+#custom-notification:hover {
   background: @dark-7;
 }
 
@@ -71,35 +67,6 @@ window#waybar {
 #workspaces button.urgent {
   background: @urgent;
   color: black;
-}
-
-#pulseaudio-slider {
-  padding: 0px;
-  margin: 0px;
-  margin-left: 8px;
-}
-
-#pulseaudio-slider slider {
-  all: unset;
-  min-height: 0;
-  min-width: 0;
-  opacity: 0;
-  background-image: none;
-  border: none;
-  box-shadow: none;
-}
-
-#pulseaudio-slider trough {
-  min-height: 8px;
-  min-width: 75px;
-  border-radius: 5px;
-  background: @dark-7;
-}
-
-#pulseaudio-slider highlight {
-  min-width: 10px;
-  border-radius: 5px;
-  background: @highlight;
 }
 
 tooltip {

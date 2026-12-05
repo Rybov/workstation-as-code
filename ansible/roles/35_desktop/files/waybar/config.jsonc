@@ -1,9 +1,7 @@
 {
   "layer": "top",
   "modules-left": [
-    "hyprland/workspaces",
-    "group/volume",
-    "custom/brightness"
+    "hyprland/workspaces"
   ],
   "modules-center": [
     "clock"
@@ -66,33 +64,6 @@
     },
     "on-click": "exec chromium --app=https://calendar.google.com"
   },
-  "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟",
-    "format-icons": {
-      "default": ["󰕿", "󰖀", "󰕾"]
-    },
-    "scroll-step": 1,
-    "ignored-sinks": ["Easy Effects Sink"],
-    "on-click": "pavucontrol"
-  },
-  "pulseaudio/slider": {
-    "min": 0,
-    "max": 100,
-    "orientation": "horizontal"
-  },
-  "group/volume": {
-    "orientation": "horizontal",
-    "modules": ["pulseaudio", "pulseaudio/slider"]
-  },
-  "custom/brightness": {
-    "exec": "~/.local/bin/brightness status",
-    "return-type": "json",
-    "signal": 8,
-    "interval": "once",
-    "on-scroll-up": "~/.local/bin/brightness up",
-    "on-scroll-down": "~/.local/bin/brightness down"
-  },
   // Needs swaync running; swaync-client -swb streams JSON on every change
   // (class: notification / none / dnd-*, text: unread count).
   "custom/notification": {
@@ -110,6 +81,7 @@
     },
     "return-type": "json",
     "exec": "swaync-client -swb",
+    "restart-interval": 2, // swaync-client exits when swaync restarts; waybar starts it again
     "on-click": "swaync-client -t -sw",
     "on-click-right": "swaync-client -d -sw",
     "escape": true

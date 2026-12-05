@@ -119,3 +119,32 @@
 .notification-group-icon {
   color: white;
 }
+
+.widget-volume,
+.widget-slider {
+  background: @dark-8;
+  border-radius: 8px;
+  margin: 8px;
+  padding: 8px;
+}
+
+.widget-volume trough,
+.widget-slider trough {
+  min-height: 8px;
+  border-radius: 5px;
+  background: @dark-7;
+}
+
+.widget-volume highlight,
+.widget-slider highlight {
+  border-radius: 5px;
+  background: @highlight;
+}
+
+.widget-volume slider,
+.widget-slider slider {
+  background: white;
+  border-radius: 8px;
+  min-width: 14px;
+  min-height: 14px;
+}
