@@ -1,0 +1,23 @@
+#!/bin/sh
+# Usage: power lock|logout|poweroff|reboot
+# lock runs immediately; the others ask for confirmation in rofi first.
+action="$1"
+
+case "$action" in
+  lock)     exec loginctl lock-session ;;
+  logout)   label="log out" ;;
+  poweroff) label="power off" ;;
+  reboot)   label="reboot" ;;
+  *) echo "usage: power lock|logout|poweroff|reboot" >&2; exit 1 ;;
+esac
+
+answer=$(printf 'No\nYes\n' | rofi -dmenu -i -p "Really $label?" -no-custom -selected-row 0)
+[ "$answer" = "Yes" ] || exit 0
+
+case "$action" in
+  logout)
+    if command -v hyprshutdown >/dev/null 2>&1; then exec hyprshutdown; fi
+    exec hyprctl dispatch 'hl.dsp.exit()' ;;
+  poweroff) exec systemctl poweroff ;;
+  reboot)   exec systemctl reboot ;;
+esac

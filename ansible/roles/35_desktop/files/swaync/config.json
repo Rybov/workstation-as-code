@@ -1,0 +1,43 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "top",
+  "control-center-width": 450,
+  "control-center-margin-top": 5,
+  "control-center-margin-right": 5,
+  "control-center-margin-bottom": 5,
+  "notification-window-width": 400,
+  "notification-icon-size": 48,
+  "timeout": 8,
+  "timeout-low": 4,
+  "timeout-critical": 0,
+  "fit-to-screen": true,
+  "hide-on-clear": true,
+  "hide-on-action": true,
+  "widgets": ["title", "dnd", "notifications", "mpris", "buttons-grid"],
+  "widget-config": {
+    "title": {
+      "text": "Notifications",
+      "clear-all-button": true,
+      "button-text": "Clear"
+    },
+    "dnd": {
+      "text": "Do not disturb"
+    },
+    "buttons-grid": {
+      "buttons-per-row": 4,
+      "actions": [
+        { "label": "󰌾", "command": "~/.local/bin/power lock" },
+        { "label": "󰍃", "command": "~/.local/bin/power logout" },
+        { "label": "󰜉", "command": "~/.local/bin/power reboot" },
+        { "label": "󰐥", "command": "~/.local/bin/power poweroff" }
+      ]
+    },
+    "mpris": {
+      "image-size": 64,
+      "image-radius": 8
+    }
+  }
+}

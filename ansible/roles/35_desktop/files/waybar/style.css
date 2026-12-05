@@ -31,6 +31,7 @@ window#waybar {
 #memory,
 #disk,
 #custom-brightness,
+#custom-notification,
 #volume {
   border-radius: 8px;
   padding: 5px 8px;
@@ -50,6 +51,7 @@ window#waybar {
 #memory:hover,
 #disk:hover,
 #custom-brightness:hover,
+#custom-notification:hover,
 #volume:hover {
   background: @dark-7;
 }
@@ -58,6 +60,11 @@ window#waybar {
   background: @highlight;
   color: black;
   font-weight: 700;
+}
+
+#custom-notification.notification,
+#custom-notification.dnd-notification {
+  color: @highlight;
 }
 
 #submap,

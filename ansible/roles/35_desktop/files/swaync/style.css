@@ -1,0 +1,121 @@
+/* Same palette as waybar/style.css */
+@define-color highlight rgba(117, 241, 250, 1);
+@define-color urgent rgba(227, 81, 73, 1);
+@define-color dark-9 rgba(24, 24, 27, 1);
+@define-color dark-8 rgba(39, 39, 42, 1);
+@define-color dark-7 rgba(63, 63, 70, 1);
+
+* {
+  font-family: JetBrainsMono Nerd Font Propo;
+  font-size: 16px;
+  color: white;
+}
+
+.control-center {
+  background: @dark-9;
+  border-radius: 8px;
+  border: 1px solid @dark-7;
+}
+
+.widget-buttons-grid {
+  margin: 8px;
+  padding: 0;
+  background: transparent;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background: @dark-8;
+  border: none;
+  border-radius: 8px;
+  margin: 3px;
+  padding: 8px;
+  font-size: 22px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: @dark-7;
+}
+
+.notification-row {
+  outline: none;
+}
+
+.notification,
+.control-center .notification-row .notification-background .notification {
+  background: @dark-8;
+  border-radius: 8px;
+  border: 1px solid @dark-7;
+  margin: 5px;
+  padding: 0;
+}
+
+.notification.critical {
+  border-color: @urgent;
+}
+
+.notification-content {
+  padding: 8px;
+}
+
+.notification-default-action:hover,
+.notification-action:hover,
+.close-button:hover {
+  background: @dark-7;
+}
+
+.close-button {
+  background: @dark-7;
+  border-radius: 8px;
+  margin: 5px;
+}
+
+.summary {
+  font-weight: 700;
+}
+
+.time,
+.body {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.widget-title {
+  margin: 8px;
+  font-size: 18px;
+}
+
+.widget-title > button,
+.widget-dnd > switch {
+  background: @dark-8;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+
+.widget-title > button:hover {
+  background: @dark-7;
+}
+
+.widget-dnd {
+  margin: 8px;
+}
+
+.widget-dnd > switch:checked {
+  background: @highlight;
+}
+
+.widget-dnd > switch slider {
+  background: white;
+  border-radius: 8px;
+}
+
+.widget-mpris {
+  background: @dark-8;
+  border-radius: 8px;
+  margin: 8px;
+  padding: 8px;
+}
+
+.notification-group-headers,
+.notification-group-icon {
+  color: white;
+}

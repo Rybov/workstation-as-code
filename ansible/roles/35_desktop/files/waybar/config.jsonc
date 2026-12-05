@@ -15,7 +15,8 @@
     "network",
     "cpu",
     "memory",
-    "disk"
+    "disk",
+    "custom/notification"
   ],
   // Icons: Material Design set of the Nerd Font, value always after the icon.
   // Click opens the matching TUI in kitty: `exec kitty --title=<name> -e <name>`.
@@ -91,6 +92,27 @@
     "interval": "once",
     "on-scroll-up": "~/.local/bin/brightness up",
     "on-scroll-down": "~/.local/bin/brightness down"
+  },
+  // Needs swaync running; swaync-client -swb streams JSON on every change
+  // (class: notification / none / dnd-*, text: unread count).
+  "custom/notification": {
+    "tooltip": false,
+    "format": "{icon} {text}",
+    "format-icons": {
+      "notification": "󰂚",
+      "none": "󰂜",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰪑",
+      "inhibited-notification": "󰂚",
+      "inhibited-none": "󰂜",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰪑"
+    },
+    "return-type": "json",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
   },
   "tray": {
     "icon-size": 20,

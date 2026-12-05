@@ -44,6 +44,7 @@
     src: "{{ deploy_root }}/{{ item.item.src }}{{ '/' if item.stat.isdir else '' }}"
     dest: "{{ home }}/{{ item.item.dest }}"
     backup: true
+    mode: preserve   # keep the source mode (the executable bit on bin/*) also for files that already exist
     directory_mode: "0755"
   loop: "{{ deploy_src.results }}"
   loop_control:

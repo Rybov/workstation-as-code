@@ -12,7 +12,7 @@ desktop_packages:
   shell:
     - waybar
     - rofi
-    - dunst
+    - swaync
     - kitty
   screenshots:
     - hyprshot
@@ -55,6 +55,7 @@ desktop_system_services:
 desktop_user_services:
   - hyprpolkitagent.service
   - waybar.service
+  - swaync.service
   - hypridle.service
   - xdg-user-dirs.service
   - gnome-keyring-daemon.socket
@@ -62,7 +63,9 @@ desktop_user_services:
 desktop_files:
   - { src: hypr, dest: .config/hypr }
   - { src: bin/brightness, dest: .local/bin/brightness }
+  - { src: bin/power, dest: .local/bin/power }
   - { src: waybar, dest: .config/waybar }
+  - { src: swaync, dest: .config/swaync }
   - { src: rofi, dest: .config/rofi }
   - { src: kitty, dest: .config/kitty }
   - { src: systemd/user/waybar.service, dest: .config/systemd/user/waybar.service }

@@ -330,6 +330,8 @@ hl.bind(
 	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw")) -- notification panel
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw")) -- toggle do-not-disturb
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))
 hl.bind("XF86EmojiPicker", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"))
 hl.bind("XF86ScreenSaver", hl.dsp.exec_cmd("loginctl lock-session")) -- MX Keys lock key
