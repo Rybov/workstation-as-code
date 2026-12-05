@@ -5,71 +5,47 @@ repo root (see the root README), or with plain Ansible as shown below.
 
 ## Layout
 
-One role per domain. Role directories are prefixed with their apply order; variables and tags
-use the plain name (`--tags desktop`). Inside a role, packages are split into named groups
-(e.g. `desktop_packages.fonts`), so the purpose of each package stays documented.
+One role per domain, prefixed with its apply order (`35_desktop`); variables and tags use the plain
+name (`--tags desktop`). Packages are split into named groups (`desktop_packages.fonts`) so each one stays documented.
 
 ```
 ansible/
 ├── site.yml                  # the only place that lists and orders roles
-├── tasks/deploy.yml          # copy config into $HOME (roles with files/)
+├── tasks/deploy.yml          # copy config into $HOME
 ├── tasks/deploy_system.yml   # copy system files into /etc (root-owned)
-├── cleanup-backups.yml       # list / delete backups left by deploy (./taskw backups[-clean])
 ├── group_vars/all/           # main.yml (shared), local.yml (git-ignored, personal)
-└── roles/<NN>_<name>/        # NN = apply order (steps of 5, leaves room to insert)
-    ├── defaults/main.yml     # <name>_packages (groups), _system_services, _user_services, _files
-    ├── tasks/                # main.yml imports packages.yml, config.yml, services.yml
-    ├── files/                # static config copied into $HOME (only if the role has any)
-    └── templates/            # config rendered from variables (palette, fonts, keyboard layout, ...)
+└── roles/<NN>_<name>/        # defaults/ (packages, services, files), tasks/, files/, templates/
 ```
 
 | Role | Contents |
 |---|---|
-| `10_base` | core system, basic tools, time sync, pacman tuning, timezone and locale |
-| `15_hardware` | CPU microcode, NVIDIA, bootloader + pacman hook, Wi-Fi modprobe fix, disk health, bluetooth, solaar (bare metal only) |
-| `20_storage` | btrfs, LVM, snapper + snap-pac (root only: timeline snapshots and pre/post snapshots around updates), zram swap config (bare metal only) |
+| `10_base` | core system, time sync, pacman tuning, timezone and locale |
+| `15_hardware` | AMD microcode, NVIDIA, Limine hook, Wi-Fi fix, bluetooth, solaar (bare metal) |
+| `20_storage` | btrfs, snapper + snap-pac, boot backup, zram (bare metal) |
 | `25_network` | NetworkManager, Wi-Fi, firewall |
 | `30_audio` | PipeWire and codecs |
-| `35_desktop` | Hyprland, waybar, rofi, terminal, files, fonts, keyring |
-| `40_shell` | zsh (Starship prompt, autosuggestions, syntax highlighting, lazy-loaded nvm/SDKMAN), default login shell, command-line utilities |
+| `35_desktop` | Hyprland, waybar, rofi, terminal, fonts, theme |
+| `40_shell` | zsh, Starship, command-line utilities |
 | `45_dev` | git, docker, VS Code, cloud CLIs, language managers |
 | `50_apps` | browser, chat, office, media |
 | `55_gaming` | Steam, Lutris, Wine |
 
-Roles tagged `hardware` (`15_hardware`, `20_storage`) are skipped when `physical_machine=false`.
-The roles are a baseline, not a mirror of one machine. `./taskw drift` (read-only) lists baseline packages
-that are missing on this machine, i.e. stale entries; `./taskw drift -- -e drift_extras=true` also lists
-your own extras.
+`15_hardware` and `20_storage` are written for this one machine (Ryzen 7 7800X3D, NVIDIA, Limine, btrfs on LVM,
+nvme) and are skipped with `physical_machine=false`. For other hardware, edit them directly.
 
-## Personal settings
+## Configuration
 
-Git identity and monitor descriptions are not committed. Copy the example and fill it in:
+Settings are variables with defaults in `roles/<role>/defaults/main.yml`; change them there.
+`group_vars/all/local.yml` (git-ignored) holds only personal values:
 
 ```bash
-cp ansible/group_vars/all/local.yml.example ansible/group_vars/all/local.yml
+cp ansible/group_vars/all/local.yml.example ansible/group_vars/all/local.yml   # git identity, monitors
 ```
 
-`local.yml` and the generated `roles/35_desktop/files/hypr/monitors.lua` are git-ignored.
-Without them the playbook still runs: git identity is skipped and monitors are auto-placed.
-System defaults (timezone, locale, keymap, mirror countries) live in `roles/10_base/defaults/main.yml`
-and can be overridden in `local.yml`. No secrets (`.ssh`, `.gnupg`, tokens) belong in this repo.
-
-## Variables instead of hardcoded values
-
-Everything that differs between people or machines is a variable with a default in the role's
-`defaults/main.yml`; override it in `group_vars/all/local.yml` (see `local.yml.example` for all of them).
-
-| Area | Variables |
-|---|---|
-| Account | `user`, `home` (default: the user running the playbook; the playbook refuses to run as root) |
-| System | `base_hostname`, `base_timezone`, `base_locale`, `base_console_keymap`, `base_mirror_countries` |
-| Hardware | `hardware_cpu_vendor`, `hardware_gpu_vendors` (both `auto`-detected), `hardware_esp_path`, `hardware_solaar_enabled`, `storage_zram_*` |
-| Desktop | `desktop_kb_layout`, `desktop_terminal`, `desktop_file_manager`, `desktop_browser`, `desktop_calendar_url`, `desktop_lock_timeout`, fonts |
-| Theme | `desktop_theme` (palette + corner radii) feeds waybar, swaync, swayosd, rofi, kitty and Hyprland rounding |
-
-Files that use these variables are Jinja templates in `roles/<role>/templates/` and are rendered into
-`$HOME` (or `/etc`) by `apply`; plain files stay in `files/`. Edit the template, not the rendered file.
-Not variables on purpose: the Limine config and LVM/btrfs layout from archinstall (see `vm/archinstall-notes.md`).
+Without it the playbook still runs: git identity is skipped and monitors are auto-placed.
+Files with variables are Jinja templates in `roles/<role>/templates/`; edit the template, not the rendered file.
+`./taskw drift` (read-only) lists baseline packages missing on this machine; `-- -e drift_extras=true` also lists your extras.
+No secrets (`.ssh`, `.gnupg`, tokens) belong in this repo.
 
 ## Snapshots: what exists and how to use them
 

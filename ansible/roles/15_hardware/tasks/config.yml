@@ -19,18 +19,8 @@
     dest: /etc/pacman.d/hooks/99-limine.hook
     mode: "0644"
 
-- name: Detect kernel modules for the PCI devices in this machine
-  ansible.builtin.shell:
-    cmd: |
-      for a in /sys/bus/pci/devices/*/modalias; do modprobe -R "$(cat "$a")" 2>/dev/null; done | sort -u
-    executable: /bin/bash
-  register: hardware_pci_modules
-  changed_when: false
-  check_mode: false
-
-- name: Copy hardware system files (modprobe, pacman hooks)
+- name: Copy hardware system files (modprobe, modules-load, udev)
   ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/deploy_system.yml"
   vars:
     system_items: "{{ hardware_system_files }}"
-    system_pci_modules: "{{ hardware_pci_modules.stdout_lines }}"
     deploy_root: "{{ role_path }}/files"

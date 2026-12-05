@@ -5,8 +5,7 @@ Install only the base system; Ansible installs everything else (Hyprland stack i
 - Disk: the single virtio disk, whichever layout/filesystem you normally use
 - Bootloader: Limine (UEFI)
 - Hostname: `workstation-vm`
-- User: any name, with sudo. Run the playbook as that user; `user` and `home` are read from the environment
-  (override them in `group_vars/all/local.yml` only if you must run it from another account)
+- User: any name, with sudo. Run the playbook as that user
 - Profile: **Minimal** (not Hyprland, so Ansible stays the single source of truth)
 - Network: NetworkManager
 - Additional packages: `git ansible`
