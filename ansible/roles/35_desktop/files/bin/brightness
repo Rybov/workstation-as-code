@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Usage: brightness up|down
+# External monitors: DDC/CI via ddcutil (display list cached for the session, detection is slow).
+# No ddcutil or no DDC displays: fall back to brightnessctl (laptop panel).
+set -u
+step=10
+case "${1:-}" in
+  up)   sign=+; bctl="${step}%+" ;;
+  down) sign=-; bctl="${step}%-" ;;
+  *)    echo "usage: ${0##*/} up|down" >&2; exit 1 ;;
+esac
+
+if command -v ddcutil >/dev/null; then
+  cache="${XDG_RUNTIME_DIR:-/tmp}/ddc-displays"
+  [[ -s $cache ]] || ddcutil detect --brief | awk '/^Display [0-9]+/{print $2}' > "$cache"
+  if [[ -s $cache ]]; then
+    while read -r n; do
+      ddcutil --noverify --display "$n" setvcp 10 "$sign" "$step" &
+    done < "$cache"
+    wait
+    exit 0
+  fi
+  rm -f "$cache"
+fi
+brightnessctl -e4 -n2 set "$bctl"

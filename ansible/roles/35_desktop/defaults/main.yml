@@ -18,11 +18,17 @@ desktop_packages:
     - hyprshot
     - grim
     - slurp
+  tools:
+    - gnome-calculator
+    - rofi-emoji
   keys:
     - brightnessctl
     - playerctl
   debug:
     - wev
+  lock:
+    - hyprlock
+    - hypridle
   keyring:
     - gnome-keyring
     - seahorse
@@ -49,15 +55,18 @@ desktop_system_services:
 desktop_user_services:
   - hyprpolkitagent.service
   - waybar.service
+  - hypridle.service
   - xdg-user-dirs.service
   - gnome-keyring-daemon.socket
   - p11-kit-server.socket
 desktop_files:
   - { src: hypr, dest: .config/hypr }
+  - { src: bin/brightness, dest: .local/bin/brightness }
   - { src: waybar, dest: .config/waybar }
   - { src: rofi, dest: .config/rofi }
   - { src: kitty, dest: .config/kitty }
   - { src: systemd/user/waybar.service, dest: .config/systemd/user/waybar.service }
+  - { src: systemd/user/hypridle.service, dest: .config/systemd/user/hypridle.service }
   - { src: systemd/user/hyprpolkitagent.service.d, dest: .config/systemd/user/hyprpolkitagent.service.d }
 desktop_dconf:
   /org/gnome/desktop/interface/gtk-theme: "'adw-gtk3'"

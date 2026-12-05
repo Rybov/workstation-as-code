@@ -1,0 +1,12 @@
+[Unit]
+Description=Hypridle (idle lock and screen off)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/hypridle
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

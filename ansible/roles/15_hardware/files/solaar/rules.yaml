@@ -1,0 +1,12 @@
+---
+
+- Key: [Screen Capture, pressed]
+- KeyPress: Print
+
+...
+---
+
+- Key: [Screen Lock, pressed]
+- Execute: [loginctl, lock-session]
+
+...
