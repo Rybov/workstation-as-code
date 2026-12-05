@@ -11,3 +11,9 @@ storage_packages:
 storage_system_services:
   - snapper-timeline.timer
   - snapper-cleanup.timer
+storage_system_files:
+  - { src: system/systemd/zram-generator.conf, dest: /etc/systemd/zram-generator.conf }
+# snapper configs: name -> subvolume (created once with `snapper create-config`)
+storage_snapper_configs:
+  root: /
+  home: /home

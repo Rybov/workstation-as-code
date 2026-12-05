@@ -1,0 +1,32 @@
+---
+# Copy files from a role into /etc (root-owned, mode 0644). Counterpart of deploy.yml for system files.
+# Inputs: system_items (list of {src, dest}; dest is an absolute path) and deploy_root.
+# An item with `module: <name>` is only deployed when a PCI device on this machine is handled by that
+# kernel module (system_pci_modules, see 15_hardware/tasks/config.yml).
+# Registers system_copy so the caller can react to changes (e.g. daemon-reload).
+- name: Ensure parent directories exist (system)
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.dest | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ system_items }}"
+  loop_control:
+    label: "{{ item.dest }}"
+  when: item.module is not defined or item.module in system_pci_modules | default([])
+
+- name: Copy system files
+  become: true
+  ansible.builtin.copy:
+    src: "{{ deploy_root }}/{{ item.src }}"
+    dest: "{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ system_items }}"
+  loop_control:
+    label: "{{ item.dest }}"
+  when: item.module is not defined or item.module in system_pci_modules | default([])
+  register: system_copy

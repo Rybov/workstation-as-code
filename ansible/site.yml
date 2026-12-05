@@ -2,10 +2,11 @@
 - name: Workstation configuration
   hosts: workstation
   pre_tasks:
-    - name: Refresh pacman database
+    - name: Refresh pacman database and upgrade the system (never install on a stale database)
       become: true
       community.general.pacman:
         update_cache: true
+        upgrade: true
       tags: [always]
   # Role directories are numbered in apply order; variables and tags use the plain name.
   roles:

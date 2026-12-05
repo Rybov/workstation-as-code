@@ -37,3 +37,16 @@ tasks:
     dir: ansible
     cmds:
       - ansible-playbook drift.yml {{.CLI_ARGS}}
+
+  backups:
+    desc: List backup files left by apply (<name>.<id>~ and *.bak-*), nothing is deleted
+    dir: ansible
+    cmds:
+      - ansible-playbook cleanup-backups.yml {{.CLI_ARGS}}
+
+  backups-clean:
+    desc: Delete backup files left by apply (see `backups`)
+    dir: ansible
+    prompt: Delete all listed backup files? (run `backups` first to see them)
+    cmds:
+      - ansible-playbook cleanup-backups.yml -e confirm=true {{.CLI_ARGS}}

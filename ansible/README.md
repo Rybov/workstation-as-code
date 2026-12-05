@@ -12,7 +12,9 @@ use the plain name (`--tags desktop`). Inside a role, packages are split into na
 ```
 ansible/
 ├── site.yml                  # the only place that lists and orders roles
-├── tasks/link.yml            # shared copy logic used by roles with config files
+├── tasks/deploy.yml          # copy config into $HOME (roles with files/)
+├── tasks/deploy_system.yml   # copy system files into /etc (root-owned)
+├── cleanup-backups.yml       # list / delete backups left by deploy (./taskw backups[-clean])
 ├── group_vars/all/           # main.yml (shared), local.yml (git-ignored, personal)
 └── roles/<NN>_<name>/        # NN = apply order (steps of 5, leaves room to insert)
     ├── defaults/main.yml     # <name>_packages (groups), _system_services, _user_services, _files
@@ -23,8 +25,8 @@ ansible/
 | Role | Contents |
 |---|---|
 | `10_base` | core system, basic tools, time sync, pacman tuning, timezone and locale |
-| `15_hardware` | CPU microcode, NVIDIA, bootloader, disk health, bluetooth, solaar (bare metal only) |
-| `20_storage` | btrfs, LVM, snapper, zram (bare metal only) |
+| `15_hardware` | CPU microcode, NVIDIA, bootloader + pacman hook, Wi-Fi modprobe fix, disk health, bluetooth, solaar (bare metal only) |
+| `20_storage` | btrfs, LVM, snapper (root and home configs), zram swap config (bare metal only) |
 | `25_network` | NetworkManager, Wi-Fi, firewall |
 | `30_audio` | PipeWire and codecs |
 | `35_desktop` | Hyprland, waybar, rofi, terminal, files, fonts, keyring |
@@ -55,12 +57,14 @@ and can be overridden in `local.yml`. No secrets (`.ssh`, `.gnupg`, tokens) belo
 
 - **Config is copied, not linked.** Files from `roles/*/files/` are copied into `$HOME`, so the repo can
   be moved or deleted without touching the running system. Edits made directly in `~/.config` are
-  overwritten by the next `apply`; the old version is kept next to the file as `<name>.<id>~`. Change the
-  repo copy to make a change permanent. Files deleted from the repo are not deleted from `$HOME`.
+  overwritten by the next `apply`; the old version is kept next to the file as `<name>.<id>~`
+  (`./taskw backups` lists these, `./taskw backups-clean` deletes them). Change the repo copy to make a change permanent. Files deleted from the repo are not deleted from `$HOME`.
   Symlinks left by older versions of this playbook are replaced with real copies.
 - **`check` on a fresh machine fails at services**, because packages are not installed in a dry run
   and their systemd units do not exist yet. On a new machine run `apply` first; use `check` on a
   machine that is already set up.
+- **Upgrades:** `apply` starts with a full `pacman -Syu`, so it can take a while on a stale system.
+- **SDKMAN** is installed with its official script (not packaged); nvm and pyenv come from pacman.
 - **Docker:** the user is added to the `docker` group (works without `sudo` after the next login).
   Members of that group effectively have root access.
 

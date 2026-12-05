@@ -23,10 +23,11 @@
     replace: "[multilib]\nInclude = /etc/pacman.d/mirrorlist"
   register: base_multilib
 
-- name: Refresh package databases after enabling multilib
+- name: Refresh package databases after enabling multilib (full upgrade, no partial upgrades)
   become: true
   community.general.pacman:
     update_cache: true
+    upgrade: true
   when: base_multilib is changed
 
 - name: Configure reflector (mirror ranking)

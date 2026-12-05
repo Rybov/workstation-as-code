@@ -20,3 +20,7 @@ dev_packages:
     - nvm
 dev_system_services:
   - docker
+# SDKMAN (Java/Gradle/... managers) is not packaged; installed once with the official script.
+# rcupdate=false: ~/.bashrc is deployed from the 40_shell role and already loads it.
+dev_sdkman_dir: "{{ home }}/.sdkman"
+dev_sdkman_installer: https://get.sdkman.io?rcupdate=false

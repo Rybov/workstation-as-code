@@ -1,0 +1,26 @@
+---
+- name: Copy storage system files (zram)
+  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/deploy_system.yml"
+  vars:
+    system_items: "{{ storage_system_files }}"
+    deploy_root: "{{ role_path }}/files"
+
+- name: Reload systemd so zram-generator creates its units
+  become: true
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: system_copy is changed
+
+- name: Start zram swap
+  become: true
+  ansible.builtin.systemd:
+    name: systemd-zram-setup@zram0.service
+    state: started
+  when: system_copy is changed
+
+- name: Create snapper configs
+  become: true
+  ansible.builtin.command:
+    cmd: "snapper -c {{ item.key }} create-config {{ item.value }}"
+    creates: "/etc/snapper/configs/{{ item.key }}"
+  loop: "{{ storage_snapper_configs | dict2items }}"

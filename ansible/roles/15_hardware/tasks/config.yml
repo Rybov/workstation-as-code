@@ -4,3 +4,19 @@
   vars:
     deploy_items: "{{ hardware_files }}"
     deploy_root: "{{ role_path }}/files"
+
+- name: Detect kernel modules for the PCI devices in this machine
+  ansible.builtin.shell:
+    cmd: |
+      for a in /sys/bus/pci/devices/*/modalias; do modprobe -R "$(cat "$a")" 2>/dev/null; done | sort -u
+    executable: /bin/bash
+  register: hardware_pci_modules
+  changed_when: false
+  check_mode: false
+
+- name: Copy hardware system files (modprobe, pacman hooks)
+  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/deploy_system.yml"
+  vars:
+    system_items: "{{ hardware_system_files }}"
+    system_pci_modules: "{{ hardware_pci_modules.stdout_lines }}"
+    deploy_root: "{{ role_path }}/files"

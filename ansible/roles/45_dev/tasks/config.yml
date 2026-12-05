@@ -15,3 +15,9 @@
   loop:
     - { name: user.name, value: "{{ git_user_name }}" }
     - { name: user.email, value: "{{ git_user_email }}" }
+
+- name: Install SDKMAN (needs curl, zip, unzip from the base role)
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL "{{ dev_sdkman_installer }}" | bash
+    executable: /bin/bash
+    creates: "{{ dev_sdkman_dir }}/bin/sdkman-init.sh"

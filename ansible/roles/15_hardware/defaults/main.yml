@@ -23,3 +23,8 @@ hardware_user_services:
   - solaar.service
 hardware_files:
   - { src: systemd/user/solaar.service, dest: .config/systemd/user/solaar.service }
+# Copied to absolute paths under /etc (root-owned).
+# `module:` = deploy only when a PCI device on this machine uses that kernel module.
+hardware_system_files:
+  - { src: system/modprobe.d/mt7921e.conf, dest: /etc/modprobe.d/mt7921e.conf, module: mt7921e }  # Wi-Fi: disable ASPM
+  - { src: system/pacman.d/hooks/99-limine.hook, dest: /etc/pacman.d/hooks/99-limine.hook }   # redeploy Limine to the ESP on upgrade

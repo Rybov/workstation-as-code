@@ -10,6 +10,7 @@ base_packages:
   mirrors:
     - reflector
   tools:
+    - curl
     - wget
     - zip
     - unzip

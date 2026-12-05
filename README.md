@@ -29,6 +29,8 @@ Extra Ansible arguments go after `--`:
 | `setup` | install Ansible and the required collections |
 | `check` | dry run with diff |
 | `apply` | apply the playbook |
+| `backups` | list backup files left by `apply` (`<name>.<id>~`, `*.bak-*`) |
+| `backups-clean` | delete them (asks first) |
 | `drift` | read-only report: packages in the roles vs. this machine |
 | `vm:setup` | install the host packages the VM needs |
 | `vm:install` | boot the Arch ISO on a blank VM disk |
