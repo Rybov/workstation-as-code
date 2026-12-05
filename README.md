@@ -49,15 +49,27 @@ Without them the playbook still runs: git identity is skipped and monitors are a
 
 ## Apply on a real machine
 
+After a fresh `archinstall` (with `git`), clone and run via the wrapper. It uses `task`
+from PATH or downloads a pinned, checksum-verified go-task:
+
 ```bash
-sudo pacman -S ansible
+git clone https://github.com/Rybov/workstation-as-code.git
+cd workstation-as-code
+./taskw setup                   # installs ansible, collections
+./taskw check                     # preview (--check --diff)
+./taskw apply                     # apply
+./taskw apply -- --tags desktop   # a single role
+./taskw                           # list tasks
+```
+
+Without the wrapper (plain Ansible):
+
+```bash
 cd ansible
 ansible-galaxy collection install -r requirements.yml
-ansible-playbook site.yml --check --diff --ask-become-pass   # preview
-ansible-playbook site.yml --ask-become-pass                  # apply
-ansible-playbook site.yml --tags desktop                     # a single role
-ansible-playbook site.yml --tags config                      # config links of every role
-ansible-playbook site.yml --skip-tags hardware               # everything except bare-metal roles
+ansible-playbook site.yml --check --diff --ask-become-pass
+ansible-playbook site.yml --ask-become-pass
+ansible-playbook site.yml --skip-tags hardware   # everything except bare-metal roles
 ```
 
 ## Test in a VM
@@ -67,12 +79,15 @@ Host needs: `sudo pacman -S qemu-desktop edk2-ovmf archlinux-keyring` (the latte
 1. `vm/vm.sh install`: downloads the Arch ISO and boots it. Run `archinstall`
    (settings in `vm/archinstall-notes.md`), then power off.
 2. `vm/vm.sh boot`: boots the installed system on a throwaway overlay. Base disk stays untouched.
-3. On the host, in another terminal: `vm/vm.sh serve`.
-4. In the VM:
+3. In the VM, get the repo and run it. Bare-metal roles (tagged `hardware`) are skipped with `physical_machine=false`:
    ```bash
-   curl -sL http://10.0.2.2:8000/repo.tar.gz | tar xz && cd ansible
-   ansible-galaxy collection install -r requirements.yml
-   ansible-playbook site.yml -e physical_machine=false --ask-become-pass
+   git clone https://github.com/Rybov/workstation-as-code.git && cd workstation-as-code
+   ./taskw setup
+   ./taskw check -- -e physical_machine=false
+   ./taskw apply -- -e physical_machine=false
    ```
-5. `vm/vm.sh reset` throws the overlay away to retest from a fresh install.
-   Run the playbook twice to check idempotence (second run should report `changed=0`).
+   To test changes that are not pushed yet, run `vm/vm.sh serve` on the host and in the VM use
+   `curl -sL http://10.0.2.2:8000/repo.tar.gz | tar xz && cd ansible`.
+   Note that tarball also contains your git-ignored `local.yml`.
+4. `vm/vm.sh reset` throws the overlay away to retest from a fresh install.
+   Run `apply` twice to check idempotence (second run should report `changed=0`).

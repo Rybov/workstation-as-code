@@ -1,0 +1,29 @@
+# https://taskfile.dev  (run `./taskw <name>`, or `task <name>` if go-task is installed)
+version: "3"
+
+tasks:
+  default:
+    desc: List tasks
+    silent: true
+    cmds:
+      - "{{.TASK_EXE}} --list"
+
+  setup:
+    desc: Install Ansible and the required collections (fresh machine)
+    cmds:
+      - sudo pacman -S --needed --noconfirm ansible git
+      - cd ansible && ansible-galaxy collection install -r requirements.yml
+
+  check:
+    desc: "Preview changes, nothing is modified. Extra args: -- --tags desktop"
+    dir: ansible
+    interactive: true
+    cmds:
+      - ansible-playbook site.yml --check --diff --ask-become-pass {{.CLI_ARGS}}
+
+  apply:
+    desc: "Apply to this machine. Extra args: -- --tags desktop  or  -- -e physical_machine=false"
+    dir: ansible
+    interactive: true
+    cmds:
+      - ansible-playbook site.yml --ask-become-pass {{.CLI_ARGS}}

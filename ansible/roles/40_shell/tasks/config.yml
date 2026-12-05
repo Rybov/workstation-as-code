@@ -1,14 +1,6 @@
 ---
-- name: Ensure parent directories of shell config exist
-  ansible.builtin.file:
-    path: "{{ (home ~ '/' ~ item.dest) | dirname }}"
-    state: directory
-  loop: "{{ shell_links }}"
-
 - name: Link shell config from this repo
-  ansible.builtin.file:
-    src: "{{ role_path }}/files/{{ item.src }}"
-    dest: "{{ home }}/{{ item.dest }}"
-    state: link
-    force: true
-  loop: "{{ shell_links }}"
+  ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/link.yml"
+  vars:
+    link_items: "{{ shell_links }}"
+    link_root: "{{ role_path }}/files"

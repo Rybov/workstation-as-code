@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Runs go-task: the installed `task` if present, otherwise a pinned, checksum-verified download
+# cached in ~/.cache/workstation-as-code.
+# Usage: ./taskw <task> [-- extra ansible args]     e.g. ./taskw apply
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+if command -v task >/dev/null 2>&1; then
+  exec task "$@"
+fi
+
+VERSION="3.55.0"
+SHA256_amd64="82ed42072d958476ee5da1619366bcc6bff06cc567eb1403e83be3b03a21dd03"
+SHA256_arm64="6dadcfe592c04b1ac4cbb3175cf4388a61e01359ce699164a2ddf441a50d36db"
+
+case "$(uname -m)" in
+  x86_64)  arch=amd64; want=$SHA256_amd64 ;;
+  aarch64) arch=arm64; want=$SHA256_arm64 ;;
+  *) echo "taskw: unsupported architecture $(uname -m)" >&2; exit 1 ;;
+esac
+
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/workstation-as-code/task-$VERSION"
+bin="$dir/task"
+
+if [[ ! -x $bin ]]; then
+  echo "taskw: downloading go-task $VERSION ($arch)..." >&2
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  curl -sSL --fail -o "$tmp/task.tar.gz" \
+    "https://github.com/go-task/task/releases/download/v$VERSION/task_linux_$arch.tar.gz"
+  got=$(sha256sum "$tmp/task.tar.gz" | cut -d' ' -f1)
+  [[ $got == "$want" ]] || { echo "taskw: checksum mismatch (got $got, want $want)" >&2; exit 1; }
+  tar -xzf "$tmp/task.tar.gz" -C "$tmp" task
+  mkdir -p "$dir"
+  install -m 0755 "$tmp/task" "$bin"
+fi
+
+exec "$bin" "$@"
