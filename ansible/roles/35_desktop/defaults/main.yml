@@ -13,6 +13,7 @@ desktop_packages:
     - waybar
     - rofi
     - swaync
+    - swayosd
     - kitty
   screenshots:
     - hyprshot
@@ -58,6 +59,7 @@ desktop_user_services:
   - hyprpolkitagent.service
   - waybar.service
   - swaync.service
+  - swayosd.service
   - hypridle.service
   - xdg-user-dirs.service
   - gnome-keyring-daemon.socket
@@ -66,16 +68,24 @@ desktop_files:
   - { src: hypr, dest: .config/hypr }
   - { src: bin/brightness, dest: .local/bin/brightness }
   - { src: bin/power, dest: .local/bin/power }
-  - { src: bin/audio, dest: .local/bin/audio }
-  - { src: bin/nightlight, dest: .local/bin/nightlight }
   - { src: bin/bluetooth, dest: .local/bin/bluetooth }
+  - { src: bin/nightlight, dest: .local/bin/nightlight }
   - { src: waybar, dest: .config/waybar }
   - { src: swaync, dest: .config/swaync }
+  - { src: swayosd, dest: .config/swayosd }
   - { src: rofi, dest: .config/rofi }
   - { src: kitty, dest: .config/kitty }
   - { src: systemd/user/waybar.service, dest: .config/systemd/user/waybar.service }
+  - { src: systemd/user/swayosd.service, dest: .config/systemd/user/swayosd.service }
   - { src: systemd/user/hypridle.service, dest: .config/systemd/user/hypridle.service }
   - { src: systemd/user/hyprpolkitagent.service.d, dest: .config/systemd/user/hyprpolkitagent.service.d }
+# Spotify notifies with the icon name "spotify-client"; the AUR/launcher package only ships "spotify-launcher"
+desktop_icon_aliases:
+  - spotify
+  - spotify-client
+  - com.spotify.Client
+desktop_icon_alias_target: spotify-launcher
+desktop_icon_alias_sizes: ["48x48", "256x256"]
 desktop_dconf:
   /org/gnome/desktop/interface/gtk-theme: "'adw-gtk3'"
   /org/gnome/desktop/interface/color-scheme: "'prefer-dark'"

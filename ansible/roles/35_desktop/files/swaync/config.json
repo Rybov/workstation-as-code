@@ -19,13 +19,11 @@
   "widgets": [
     "buttons-grid#controls",
     "volume",
-    "slider#mic",
     "slider#brightness",
     "mpris",
     "title",
     "notifications",
-    "dnd",
-    "buttons-grid#power"
+    "dnd"
   ],
   "widget-config": {
     "title": {
@@ -38,17 +36,12 @@
     },
     "volume": {
       "label": "󰕾",
-      "show-per-app": true
-    },
-    "slider#mic": {
-      "label": "󰍬",
-      "cmd_getter": "~/.local/bin/audio mic-get",
-      "cmd_setter": "~/.local/bin/audio mic-set $value",
-      "min": 0,
-      "max": 100,
-      "min_limit": 0,
-      "max_limit": 100,
-      "value_scale": 0
+      "show-per-app": true,
+      "show-per-app-icon": true,
+      "show-per-app-label": true,
+      "icon-size": 28,
+      "expand-button-label": "󰅀",
+      "collapse-button-label": "󰅃"
     },
     "slider#brightness": {
       "label": "󰃟",
@@ -60,19 +53,30 @@
       "max_limit": 100,
       "value_scale": 0
     },
+    "mpris": {
+      "image-size": 64,
+      "image-radius": 18
+    },
     "buttons-grid#controls": {
-      "buttons-per-row": 4,
+      "buttons-per-row": 5,
       "actions": [
         {
-          "label": "󰓃",
-          "command": "~/.local/bin/audio sink"
-        },
-        {
-          "label": "󰍭",
+          "label": "󰂯",
           "type": "toggle",
           "active": false,
-          "command": "sh -c '~/.local/bin/audio mic-mute $SWAYNC_TOGGLE_STATE'",
-          "update-command": "~/.local/bin/audio mic-muted"
+          "command": "sh -c '~/.local/bin/bluetooth set $SWAYNC_TOGGLE_STATE'",
+          "update-command": "~/.local/bin/bluetooth status"
+        },
+        {
+          "label": "󰖩",
+          "type": "toggle",
+          "active": false,
+          "command": "sh -c 'nmcli radio wifi $([ \"$SWAYNC_TOGGLE_STATE\" = true ] && echo on || echo off)'",
+          "update-command": "sh -c 'nmcli radio wifi | grep -q enabled && echo true || echo false'"
+        },
+        {
+          "label": "󰕾",
+          "command": "pavucontrol"
         },
         {
           "label": "󰖔",
@@ -82,38 +86,10 @@
           "update-command": "~/.local/bin/nightlight status"
         },
         {
-          "label": "󰂯",
-          "type": "toggle",
-          "active": false,
-          "command": "sh -c '~/.local/bin/bluetooth set $SWAYNC_TOGGLE_STATE'",
-          "update-command": "~/.local/bin/bluetooth status"
-        }
-      ]
-    },
-    "buttons-grid#power": {
-      "buttons-per-row": 4,
-      "actions": [
-        {
-          "label": "󰌾",
-          "command": "~/.local/bin/power lock"
-        },
-        {
-          "label": "󰍃",
-          "command": "~/.local/bin/power logout"
-        },
-        {
-          "label": "󰜉",
-          "command": "~/.local/bin/power reboot"
-        },
-        {
           "label": "󰐥",
-          "command": "~/.local/bin/power poweroff"
+          "command": "~/.local/bin/power menu"
         }
       ]
-    },
-    "mpris": {
-      "image-size": 64,
-      "image-radius": 8
     }
   }
 }

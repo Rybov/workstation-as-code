@@ -1,0 +1,13 @@
+[Unit]
+Description=SwayOSD on-screen display (volume, brightness)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+# top-margin 0.85 = near the bottom of the screen (0.5 would be vertically centered)
+ExecStart=/usr/bin/swayosd-server --top-margin 0.85
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

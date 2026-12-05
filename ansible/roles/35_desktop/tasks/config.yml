@@ -12,6 +12,21 @@
     deploy_items: "{{ desktop_files }}"
     deploy_root: "{{ role_path }}/files"
 
+- name: Create icon theme directories for icon aliases
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.local/share/icons/hicolor/{{ item }}/apps"
+    state: directory
+    mode: "0755"
+  loop: "{{ desktop_icon_alias_sizes }}"
+
+- name: Alias app icon names that notifications use (Spotify)
+  ansible.builtin.file:
+    src: "/usr/share/icons/hicolor/{{ item.0 }}/apps/{{ desktop_icon_alias_target }}.png"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.local/share/icons/hicolor/{{ item.0 }}/apps/{{ item.1 }}.png"
+    state: link
+    force: true
+  loop: "{{ desktop_icon_alias_sizes | product(desktop_icon_aliases) | list }}"
+
 - name: Apply GTK appearance (dconf)
   community.general.dconf:
     key: "{{ item.key }}"

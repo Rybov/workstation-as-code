@@ -1,4 +1,7 @@
 configuration {
+  hover-select: true;
+  me-select-entry: "";
+  me-accept-entry: "MousePrimary";
 /*	modes: "window,drun,run,ssh";*/
 /*	font: "mono 12";*/
 /*	location: 0;*/
@@ -167,4 +170,4 @@ configuration {
   }
 }
 
-@theme "themes/spotlight-dark.rasi"
+@theme "themes/pill-dark.rasi"

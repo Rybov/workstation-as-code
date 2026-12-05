@@ -1,0 +1,111 @@
+/* Same palette, font and rounding as waybar/style.css and swaync/style.css */
+
+* {
+    font:   "JetBrainsMono Nerd Font Propo 14";
+
+    highlight:  #75f1fa;
+    urgent:     #e35149;
+    dark-9:     #18181b;
+    dark-8:     #27272a;
+    dark-7:     #3f3f46;
+
+    fg0:        #ffffff;
+    fg1:        #000000;
+    fg2:        #ffffffb3;
+
+    background-color:   transparent;
+    text-color:         @fg0;
+
+    margin:     0;
+    padding:    0;
+    spacing:    0;
+}
+
+window {
+    background-color:   @dark-9;
+    border:             1px;
+    border-color:       @dark-7;
+    border-radius:      28px;
+
+    location:   center;
+    width:      560px;
+    padding:    8px;
+}
+
+mainbox {
+    spacing:    8px;
+    children:   [ inputbar, message, listview ];
+}
+
+inputbar {
+    background-color:   @dark-8;
+    border-radius:      999px;
+    padding:            12px 18px;
+    spacing:            12px;
+    children:           [ prompt, entry ];
+}
+
+prompt {
+    text-color: @highlight;
+}
+
+entry {
+    placeholder:        "Search";
+    placeholder-color:  @fg2;
+    cursor-color:       @highlight;
+}
+
+message {
+    background-color:   @dark-8;
+    border-radius:      18px;
+    padding:            8px 16px;
+}
+
+textbox {
+    text-color: @fg2;
+}
+
+listview {
+    lines:          8;
+    columns:        1;
+    fixed-height:   false;
+    spacing:        4px;
+    scrollbar:      false;
+    padding:        4px 0 0;
+}
+
+element {
+    padding:        10px 16px;
+    spacing:        14px;
+    border-radius:  18px;
+}
+
+element-icon {
+    size:           1.4em;
+    vertical-align: 0.5;
+}
+
+element-text {
+    text-color:     inherit;
+    vertical-align: 0.5;
+}
+
+element normal active,
+element alternate active {
+    text-color: @highlight;
+}
+
+element alternate normal {
+    background-color: transparent;
+}
+
+element selected normal,
+element selected active {
+    background-color:   @highlight;
+    text-color:         @fg1;
+}
+
+element selected urgent {
+    background-color:   @urgent;
+    text-color:         @fg1;
+}

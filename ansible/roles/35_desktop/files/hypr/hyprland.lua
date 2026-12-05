@@ -113,7 +113,7 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 10,
+		rounding = 18,
 		rounding_power = 2,
 
 		-- Change transparency of focused and unfocused windows
@@ -266,25 +266,25 @@ hl.device({
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
--- multimedia keys for volume and LCD brightness
+-- multimedia keys for volume and LCD brightness (swayosd shows the on-screen popup)
 hl.bind(
 	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
+	hl.dsp.exec_cmd("swayosd-client --output-volume +5 --max-volume 100"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
+	hl.dsp.exec_cmd("swayosd-client --output-volume -5"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+	hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMicMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+	hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),
 	{ locked = true, repeating = true }
 )
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("~/.local/bin/brightness up"), { locked = true, repeating = true })
@@ -325,11 +325,7 @@ hl.bind(mainMod .. " + C", hl.dsp.window.fullscreen("maximized"))
 
 -- Windows
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(
-	mainMod .. " + M",
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-)
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.local/bin/power menu")) -- power menu: lock / sleep / log out / reboot / power off
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw")) -- notification panel
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -d -sw")) -- toggle do-not-disturb
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))
@@ -413,6 +409,16 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+-- Detailed audio mixer opened from the swaync control center
+hl.window_rule({
+	name = "float-pavucontrol",
+	match = { class = "^org.pulseaudio.pavucontrol$" },
+
+	float = true,
+	size = "900 600",
+	center = true,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({

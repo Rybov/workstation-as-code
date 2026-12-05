@@ -13,7 +13,7 @@
 
 .control-center {
   background: @dark-9;
-  border-radius: 8px;
+  border-radius: 28px;
   border: 1px solid @dark-7;
 }
 
@@ -26,10 +26,10 @@
 .widget-buttons-grid > flowbox > flowboxchild > button {
   background: @dark-8;
   border: none;
-  border-radius: 8px;
+  border-radius: 18px;
   margin: 3px;
-  padding: 8px;
-  font-size: 22px;
+  padding: 12px;
+  font-size: 26px;
 }
 
 .widget-buttons-grid > flowbox > flowboxchild > button:hover {
@@ -38,7 +38,7 @@
 
 .widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked,
 .widget-buttons-grid > flowbox > flowboxchild > button.active {
-  background: @highlight;
+  background: rgba(117, 241, 250, 0.8); /* @highlight, faded */
   color: @dark-9;
 }
 
@@ -49,7 +49,7 @@
 .notification,
 .control-center .notification-row .notification-background .notification {
   background: @dark-8;
-  border-radius: 8px;
+  border-radius: 18px;
   border: 1px solid @dark-7;
   margin: 5px;
   padding: 0;
@@ -71,7 +71,7 @@
 
 .close-button {
   background: @dark-7;
-  border-radius: 8px;
+  border-radius: 22px;
   margin: 5px;
 }
 
@@ -93,7 +93,7 @@
 .widget-dnd > switch {
   background: @dark-8;
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   padding: 4px 10px;
 }
 
@@ -111,12 +111,12 @@
 
 .widget-dnd > switch slider {
   background: white;
-  border-radius: 8px;
+  border-radius: 18px;
 }
 
 .widget-mpris {
   background: @dark-8;
-  border-radius: 8px;
+  border-radius: 999px;
   margin: 8px;
   padding: 8px;
 }
@@ -129,7 +129,7 @@
 .widget-volume,
 .widget-slider {
   background: @dark-8;
-  border-radius: 8px;
+  border-radius: 18px;
   margin: 8px;
   padding: 8px;
 }
@@ -137,20 +137,114 @@
 .widget-volume trough,
 .widget-slider trough {
   min-height: 8px;
-  border-radius: 5px;
+  border-radius: 999px;
   background: @dark-7;
 }
 
 .widget-volume highlight,
 .widget-slider highlight {
-  border-radius: 5px;
+  border-radius: 999px;
   background: @highlight;
 }
 
 .widget-volume slider,
 .widget-slider slider {
   background: white;
-  border-radius: 8px;
+  border-radius: 999px;
   min-width: 14px;
   min-height: 14px;
+}
+
+/* Notification / album-art images: rounded to match the rest */
+.notification .image,
+.notification-content .image,
+.notification .app-icon,
+.notification .body-image {
+  border-radius: 14px;
+  margin-right: 8px;
+}
+
+.widget-mpris-player {
+  padding: 8px;
+  margin: 0;
+}
+
+.widget-mpris-album-art {
+  border-radius: 18px;
+}
+
+.widget-mpris-title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.widget-mpris-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.widget-mpris button {
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+}
+
+.widget-mpris button:hover {
+  background: @dark-7;
+}
+
+/* Volume widget: expand button + per-app source list */
+.widget-volume > box > button,
+.widget-volume > button {
+  background: @dark-7;
+  border: none;
+  border-radius: 999px;
+  margin-left: 8px;
+  padding: 2px 10px;
+  min-width: 0;
+}
+
+.widget-volume > box > button:hover,
+.widget-volume > button:hover {
+  background: rgba(117, 241, 250, 0.35);
+}
+
+.per-app-volume {
+  background: @dark-8;
+  border-radius: 22px;
+  margin: 8px;
+  margin-bottom: 0;
+  padding: 6px;
+}
+
+.per-app-volume list,
+.per-app-volume row,
+.widget-volume list,
+.widget-volume row {
+  background: transparent;
+  border-radius: 16px;
+  outline: none;
+}
+
+.widget-volume row,
+.per-app-volume row {
+  padding: 4px 8px;
+  margin: 2px 0;
+}
+
+.widget-volume row:hover,
+.per-app-volume row:hover {
+  background: @dark-7;
+}
+
+.widget-volume row image,
+.per-app-volume row image {
+  border-radius: 10px;
+  margin-right: 8px;
+}
+
+.widget-volume row label,
+.per-app-volume row label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
 }

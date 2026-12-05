@@ -1,0 +1,12 @@
+#!/bin/sh
+# Usage: bluetooth set true|false | status   (power of the default adapter, same state waybar shows)
+adapter=/org/bluez/hci0
+case "$1" in
+  status) busctl get-property org.bluez "$adapter" org.bluez.Adapter1 Powered | cut -d' ' -f2 ;;
+  set)
+    case "$2" in
+      true|false) exec busctl set-property org.bluez "$adapter" org.bluez.Adapter1 Powered b "$2" ;;
+      *) exit 1 ;;
+    esac ;;
+  *) echo "usage: bluetooth set true|false | status" >&2; exit 1 ;;
+esac
