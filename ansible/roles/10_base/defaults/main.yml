@@ -7,6 +7,8 @@ base_packages:
     - linux
     - linux-firmware
     - sudo
+  mirrors:
+    - reflector
   tools:
     - wget
     - zip
@@ -15,8 +17,15 @@ base_packages:
     - vim
 base_system_services:
   - systemd-timesyncd
+  - reflector.timer
 
 # System settings. Override any of these in group_vars/all/local.yml.
 base_timezone: Europe/Warsaw
 base_locale: en_US.UTF-8
 base_console_keymap: pl
+
+# pacman: faster downloads and mirror ranking
+base_pacman_conf: /etc/pacman.conf
+base_pacman_parallel_downloads: 10
+base_mirror_countries: Poland,Germany
+base_mirror_count: 20

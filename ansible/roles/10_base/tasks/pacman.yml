@@ -1,0 +1,52 @@
+---
+- name: Download packages in parallel
+  become: true
+  ansible.builtin.lineinfile:
+    path: "{{ base_pacman_conf }}"
+    regexp: '^#?\s*ParallelDownloads\b'
+    line: "ParallelDownloads = {{ base_pacman_parallel_downloads }}"
+    insertafter: '^\[options\]'
+
+- name: Enable colored pacman output
+  become: true
+  ansible.builtin.lineinfile:
+    path: "{{ base_pacman_conf }}"
+    regexp: '^#?\s*Color\s*$'
+    line: Color
+    insertafter: '^\[options\]'
+
+- name: Enable the multilib repository (32-bit libraries for Steam and Wine)
+  become: true
+  ansible.builtin.replace:
+    path: "{{ base_pacman_conf }}"
+    regexp: '^#\[multilib\]\n#Include = /etc/pacman.d/mirrorlist'
+    replace: "[multilib]\nInclude = /etc/pacman.d/mirrorlist"
+  register: base_multilib
+
+- name: Refresh package databases after enabling multilib
+  become: true
+  community.general.pacman:
+    update_cache: true
+  when: base_multilib is changed
+
+- name: Configure reflector (mirror ranking)
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/xdg/reflector/reflector.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      --save /etc/pacman.d/mirrorlist
+      --protocol https
+      --country {{ base_mirror_countries }}
+      --latest {{ base_mirror_count }}
+      --sort rate
+  register: base_reflector
+
+- name: Rank mirrors now so the following roles download faster
+  become: true
+  ansible.builtin.systemd:
+    name: reflector.service
+    state: started
+  when: base_reflector is changed
