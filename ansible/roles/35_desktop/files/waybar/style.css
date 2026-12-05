@@ -1,12 +1,11 @@
 @define-color highlight rgba(117, 241, 250, 1);
+@define-color urgent rgba(227, 81, 73, 1);
 @define-color dark-9 rgba(24, 24, 27, 1);
 @define-color dark-8 rgba(39, 39, 42, 1);
 @define-color dark-7 rgba(63, 63, 70, 1);
-@define-color dark-6 rgba(82, 82, 91, 1);
-@define-color dark-5 rgba(113, 113, 122, 1);
 
 * {
-  /* `otf-font-awesome` is required to be installed for icons */
+  /* the icons come from the Nerd Font (ttf-jetbrains-mono-nerd) */
   font-family: JetBrainsMono Nerd Font Propo;
   font-size: 20px;
 }
@@ -16,12 +15,43 @@ window#waybar {
   color: white;
 }
 
-#workspaces button {
-  padding: 3px;
-  margin: 7px 0px 7px 7px;
-  background: transparent;
-  border-radius: 2px;
+/* Spacing: every pill and workspace button has 5px around it, bar edges add 5px. */
+.modules-left,
+.modules-right {
+  padding: 0 5px;
+}
+
+/* Pills and workspace buttons share size, padding and radius. */
+#workspaces button,
+#tray,
+#submap,
+#bluetooth,
+#network,
+#cpu,
+#memory,
+#disk,
+#custom-brightness,
+#volume {
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin: 5px;
+  background: @dark-8;
   color: white;
+}
+
+#workspaces button {
+  background: transparent;
+}
+
+#workspaces button:hover,
+#bluetooth:hover,
+#network:hover,
+#cpu:hover,
+#memory:hover,
+#disk:hover,
+#custom-brightness:hover,
+#volume:hover {
+  background: @dark-7;
 }
 
 #workspaces button.active {
@@ -30,23 +60,9 @@ window#waybar {
   font-weight: 700;
 }
 
-#tray,
-#submap,
-#bluetooth,
-#network,
-#cpu,
-#memory,
-#volume {
-  border-radius: 8px;
-  padding: 5px 8px;
-  background: @dark-8;
-  margin: 5px 10px 5px 0px;
-}
-
-
 #submap,
 #workspaces button.urgent {
-  background: rgba(227, 81, 73, 1);
+  background: @urgent;
   color: black;
 }
 
