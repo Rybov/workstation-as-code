@@ -15,3 +15,8 @@ base_packages:
     - vim
 base_system_services:
   - systemd-timesyncd
+
+# System settings. Override any of these in group_vars/all/local.yml.
+base_timezone: Europe/Warsaw
+base_locale: en_US.UTF-8
+base_console_keymap: pl

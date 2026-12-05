@@ -8,3 +8,32 @@
     group: root
     mode: "0440"
     validate: /usr/sbin/visudo -cf %s
+
+- name: Set system timezone
+  become: true
+  community.general.timezone:
+    name: "{{ base_timezone }}"
+
+- name: Generate system locale
+  become: true
+  community.general.locale_gen:
+    name: "{{ base_locale }}"
+    state: present
+
+- name: Set system language
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/locale.conf
+    regexp: "^LANG="
+    line: "LANG={{ base_locale }}"
+    create: true
+    mode: "0644"
+
+- name: Set console keymap
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/vconsole.conf
+    regexp: "^KEYMAP="
+    line: "KEYMAP={{ base_console_keymap }}"
+    create: true
+    mode: "0644"

@@ -7,3 +7,8 @@ git_user_email: you@example.com
 # hypr_monitors:
 #   left: "desc: Vendor Model Serial"
 #   right: "desc: Vendor Model Serial"
+
+# Optional: override system defaults (see roles/10_base/defaults/main.yml)
+# base_timezone: Europe/Berlin
+# base_locale: en_US.UTF-8
+# base_console_keymap: us
