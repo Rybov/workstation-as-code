@@ -1,7 +1,8 @@
 ---
-- name: Enable dev system services
+- name: Enable and start dev system services
   become: true
   ansible.builtin.systemd:
     name: "{{ item }}"
     enabled: true
+    state: started
   loop: "{{ dev_system_services }}"
