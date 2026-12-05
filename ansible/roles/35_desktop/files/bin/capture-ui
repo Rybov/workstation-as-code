@@ -1,0 +1,207 @@
+#!/usr/bin/python3
+"""Floating capture options drawn as a layer-shell overlay; it is gone before the capture starts.
+
+Usage: capture-ui screenshot|record   (the mode the bar opens in; it can be switched inside the bar)
+  option bar: what to capture (+ sound for recordings); closes itself, then starts `capture`
+"""
+import os
+import signal
+import subprocess
+import sys
+
+# gtk4-layer-shell must be loaded before libwayland, which Python can only do through LD_PRELOAD
+LAYER_SHELL_LIB = "/usr/lib/libgtk4-layer-shell.so"
+if LAYER_SHELL_LIB not in os.environ.get("LD_PRELOAD", ""):
+    os.environ["LD_PRELOAD"] = f"{LAYER_SHELL_LIB}:{os.environ.get('LD_PRELOAD', '')}".rstrip(":")
+    os.execv(sys.executable, [sys.executable, *sys.argv])
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("Gtk4LayerShell", "1.0")
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Gtk4LayerShell as LS  # noqa: E402
+
+CAPTURE = os.path.expanduser("~/.local/bin/capture")
+CSS = os.path.expanduser("~/.config/capture/style.css")
+TARGETS = [("screen", "󰍹", "Screen"), ("window", "󰖲", "Window"), ("region", "󰩭", "Area")]
+
+
+def capture(*args):
+    return subprocess.run([CAPTURE, *args], capture_output=True, text=True).stdout.strip()
+
+
+def make_window(app):
+    """A transparent full-screen surface, so that a click anywhere outside the bar can close it."""
+    win = Gtk.ApplicationWindow(application=app)
+    LS.init_for_window(win)
+    LS.set_namespace(win, "capture-ui")
+    LS.set_layer(win, LS.Layer.OVERLAY)
+    for edge in (LS.Edge.TOP, LS.Edge.BOTTOM, LS.Edge.LEFT, LS.Edge.RIGHT):
+        LS.set_anchor(win, edge, True)
+    LS.set_exclusive_zone(win, -1)  # ignore the bar and other panels
+    LS.set_keyboard_mode(win, LS.KeyboardMode.EXCLUSIVE)  # Esc / Enter work right away
+    win.add_css_class("capture")
+    return win
+
+
+def button(icon, tooltip, toggle=False):
+    """Icon-only button; the name is the tooltip."""
+    b = Gtk.ToggleButton() if toggle else Gtk.Button()
+    b.set_child(Gtk.Label(label=icon, css_classes=["icon"]))
+    b.set_tooltip_text(tooltip)
+    return b
+
+
+class Options(Gtk.Application):
+    def __init__(self, mode):
+        super().__init__(application_id="dev.capture.ui", flags=Gio.ApplicationFlags.NON_UNIQUE)  # single_instance() does the job
+        self.mode = mode
+        self.target = "region"
+        self.result = None
+
+    def do_activate(self):
+        win = make_window(self)
+        bar = Gtk.Box(spacing=8, css_classes=["bar"])
+
+        close = button("󰅖", "Close")
+        close.add_css_class("flat")
+        close.connect("clicked", lambda *_: self.quit())
+        bar.append(close)
+
+        # One tool, two modes: switching here replaces going back to the control center
+        bar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        self.mode_buttons = {}
+        first = None
+        for name, icon, text in (("screenshot", "󰹑", "Screenshot"), ("record", "󰑊", "Record")):
+            b = button(icon, text, toggle=True)
+            if first is None:
+                first = b
+            else:
+                b.set_group(first)
+            b.connect("toggled", lambda w, n=name: w.get_active() and self.set_mode(n))
+            self.mode_buttons[name] = b
+            bar.append(b)
+
+        bar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        first = None
+        for name, icon, text in TARGETS:
+            b = button(icon, text, toggle=True)
+            if first is None:
+                first = b
+            else:
+                b.set_group(first)
+            b.set_active(name == self.target)
+            b.connect("toggled", lambda w, n=name: w.get_active() and setattr(self, "target", n))
+            bar.append(b)
+
+        self.sound = Gtk.Box(spacing=8)  # recordings only
+        self.sound.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        for key, icon, text in (("system", "󰕾", "System sound"), ("mic", "󰍬", "Microphone")):
+            b = button(icon, text, toggle=True)
+            b.set_active(capture("audio", key, "status") == "true")
+            b.connect("toggled", lambda w, k=key: capture("audio", k, "true" if w.get_active() else "false"))
+            self.sound.append(b)
+        bar.append(self.sound)
+
+        bar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        self.go = button("󰑊", "Record")
+        self.go.add_css_class("go")
+        self.go.connect("clicked", lambda *_: self.finish())
+        bar.append(self.go)
+
+        bar.set_hexpand(True)  # a horizontal box gives the bar the whole width to centre itself in
+        bar.set_vexpand(True)
+        bar.set_halign(Gtk.Align.CENTER)
+        bar.set_valign(Gtk.Align.END)
+        bar.set_margin_bottom(48)
+        backdrop = Gtk.Box(hexpand=True, vexpand=True)
+        backdrop.append(bar)
+        win.set_child(backdrop)
+
+        clicks = Gtk.GestureClick()
+        clicks.connect("pressed", lambda _g, _n, x, y: win.pick(x, y, Gtk.PickFlags.DEFAULT) in (win, backdrop, None) and self.quit())
+        win.add_controller(clicks)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self.on_key)
+        win.add_controller(keys)
+
+        # a second `capture-ui <mode>` call asks this window to switch mode (see single_instance)
+        try:
+            from gi.repository import GLibUnix
+
+            GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.on_switch)
+        except ImportError:
+            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.on_switch)
+        self.set_mode(self.mode)
+        win.present()
+
+    def set_mode(self, mode):
+        self.mode = mode
+        self.mode_buttons[mode].set_active(True)
+        self.sound.set_visible(mode == "record")
+        icon, text = ("󰑊", "Record") if mode == "record" else ("󰹑", "Capture")
+        self.go.get_child().set_label(icon)
+        self.go.set_tooltip_text(text)
+
+    def on_switch(self):
+        try:
+            self.set_mode(open(LOCK + ".mode").read().strip())
+        except (OSError, KeyError):
+            pass
+        return True
+
+    def on_key(self, _ctl, keyval, *_):
+        if keyval == Gdk.KEY_Escape:
+            self.quit()
+        elif keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            self.finish()
+        return True
+
+    def finish(self):
+        self.result = (self.mode, self.target)
+        self.quit()
+
+
+LOCK = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "capture", "ui.pid")
+
+
+def single_instance(mode):
+    """Only one bar at a time: the same mode again closes it, the other mode switches it."""
+    try:
+        pid, old_mode = open(LOCK).read().split()
+        if "capture-ui" in open(f"/proc/{pid}/cmdline").read():
+            if old_mode == mode:
+                os.kill(int(pid), signal.SIGTERM)
+            else:
+                open(LOCK + ".mode", "w").write(mode)
+                open(LOCK, "w").write(f"{pid} {mode}")
+                os.kill(int(pid), signal.SIGUSR1)
+            sys.exit(0)
+    except (OSError, ValueError):
+        pass
+    os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+    with open(LOCK, "w") as f:
+        f.write(f"{os.getpid()} {mode}")
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    if mode not in ("screenshot", "record"):
+        sys.exit("usage: capture-ui screenshot|record")
+    single_instance(mode)
+    provider = Gtk.CssProvider()
+    if os.path.exists(CSS):
+        provider.load_from_path(CSS)
+    Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    subprocess.run(["swaync-client", "-cp", "-sw"], capture_output=True)  # the control center is not wanted behind the bar
+    app = Options(mode)
+    app.run([])
+    if app.result:  # bar and control center are gone by now, so neither can end up in the capture
+        subprocess.run(["swaync-client", "-cp", "-sw"], capture_output=True)
+        subprocess.Popen([CAPTURE, *app.result], start_new_session=True)
+
+
+main()

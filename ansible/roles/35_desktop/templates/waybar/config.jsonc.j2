@@ -10,6 +10,7 @@
     "clock"
   ],
   "modules-right": [
+    "custom/recording",
     "tray",
     "hyprland/submap",
     "bluetooth",
@@ -65,6 +66,13 @@
       }
     },
     "on-click": "exec {{ desktop_browser }} --app={{ desktop_calendar_url }}"
+  },
+  // Shown only while `capture record` runs: elapsed time, click to stop.
+  "custom/recording": {
+    "exec": "~/.local/bin/capture elapsed",
+    "return-type": "json",
+    "interval": 1,
+    "on-click": "~/.local/bin/capture stop"
   },
   // Needs swaync running; swaync-client -swb streams JSON on every change
   // (class: notification / none / dnd-*, text: unread count).

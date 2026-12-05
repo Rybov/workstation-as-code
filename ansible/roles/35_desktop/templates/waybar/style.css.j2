@@ -30,7 +30,8 @@ window#waybar {
 #cpu,
 #memory,
 #disk,
-#custom-notification {
+#custom-notification,
+#custom-recording {
   border-radius: {{ desktop_theme.radius.card }};
   padding: 5px 12px;
   margin: 5px;
@@ -54,6 +55,12 @@ window#waybar {
 
 #workspaces button.active {
   background: @highlight;
+  color: black;
+  font-weight: 700;
+}
+
+#custom-recording {
+  background: @urgent;
   color: black;
   font-weight: 700;
 }

@@ -1,0 +1,59 @@
+/* Same palette as swaync/style.css */
+@define-color highlight {{ desktop_theme.highlight }};
+@define-color urgent {{ desktop_theme.urgent }};
+@define-color dark-9 {{ desktop_theme.dark_9 }};
+@define-color dark-8 {{ desktop_theme.dark_8 }};
+@define-color dark-7 {{ desktop_theme.dark_7 }};
+
+window.capture {
+  background: transparent;
+  font-family: "{{ desktop_font_ui }}";
+  font-size: 15px;
+  color: white;
+}
+
+window.capture .bar {
+  background: @dark-9;
+  border: 1px solid @dark-7;
+  border-radius: {{ desktop_theme.radius.window }};
+  padding: 10px;
+}
+
+window.capture button {
+  background: @dark-8;
+  color: white;
+  border: none;
+  box-shadow: none;
+  border-radius: {{ desktop_theme.radius.pill }};
+  padding: 8px 14px;
+}
+
+window.capture button.flat {
+  background: transparent;
+  padding: 8px 12px;
+}
+
+window.capture button:hover {
+  background: @dark-7;
+}
+
+window.capture button:checked {
+  background: alpha(@highlight, 0.8);
+  color: @dark-9;
+}
+
+window.capture button.go {
+  background: @highlight;
+  color: @dark-9;
+  font-weight: 700;
+}
+
+window.capture .icon {
+  font-size: 18px;
+}
+
+window.capture separator {
+  background: @dark-7;
+  min-width: 1px;
+  margin: 4px 2px;
+}

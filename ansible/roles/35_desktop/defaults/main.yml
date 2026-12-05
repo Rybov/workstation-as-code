@@ -15,10 +15,16 @@ desktop_packages:
     - swaync
     - swayosd
     - kitty
-  screenshots:
-    - hyprshot
-    - grim
-    - slurp
+  # bin/capture + bin/capture-ui (screenshots and recordings). Also needed: hyprctl (hyprland), pactl (pipewire-pulse
+  # in 30_audio), python-gobject (theme below)
+  capture:
+    - grim              # screenshots
+    - slurp             # pick an area, window or monitor
+    - wf-recorder       # screen recording
+    - wl-clipboard      # screenshot to clipboard
+    - jq                # parse hyprctl output
+    - libnotify         # notify-send
+    - gtk4-layer-shell  # capture-ui option bar overlay
   tools:
     - gnome-calculator
     - rofi-emoji
@@ -70,6 +76,9 @@ desktop_files:
   - { src: bin/power, dest: .local/bin/power }
   - { src: bin/bluetooth, dest: .local/bin/bluetooth }
   - { src: bin/nightlight, dest: .local/bin/nightlight }
+  - { src: bin/capture, dest: .local/bin/capture }
+  - { src: bin/capture-ui, dest: .local/bin/capture-ui }
+  - { src: bin/notify-focus, dest: .local/bin/notify-focus }
   - { src: swaync, dest: .config/swaync }
   - { src: rofi, dest: .config/rofi }
   - { src: systemd/user/waybar.service, dest: .config/systemd/user/waybar.service }
@@ -91,6 +100,7 @@ desktop_templates:
   - { src: waybar/config.jsonc.j2, dest: .config/waybar/config.jsonc }
   - { src: waybar/style.css.j2, dest: .config/waybar/style.css }
   - { src: swaync/style.css.j2, dest: .config/swaync/style.css }
+  - { src: capture/style.css.j2, dest: .config/capture/style.css }
   - { src: swayosd/style.css.j2, dest: .config/swayosd/style.css }
   - { src: rofi/themes/pill-dark.rasi.j2, dest: .config/rofi/themes/pill-dark.rasi }
 

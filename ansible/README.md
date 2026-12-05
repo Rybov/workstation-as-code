@@ -31,7 +31,7 @@ ansible/
 | `25_network` | NetworkManager, Wi-Fi, firewall |
 | `30_audio` | PipeWire and codecs |
 | `35_desktop` | Hyprland, waybar, rofi, terminal, files, fonts, keyring |
-| `40_shell` | `.bashrc`, command-line utilities |
+| `40_shell` | zsh (Starship prompt, autosuggestions, syntax highlighting, lazy-loaded nvm/SDKMAN), default login shell, command-line utilities |
 | `45_dev` | git, docker, VS Code, cloud CLIs, language managers |
 | `50_apps` | browser, chat, office, media |
 | `55_gaming` | Steam, Lutris, Wine |

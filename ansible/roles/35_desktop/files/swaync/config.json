@@ -91,5 +91,11 @@
         }
       ]
     }
+  },
+  "scripts": {
+    "focus-app": {
+      "exec": "~/.local/bin/notify-focus",
+      "run-on": "action"
+    }
   }
 }

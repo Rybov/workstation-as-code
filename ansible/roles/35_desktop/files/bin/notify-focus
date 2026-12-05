@@ -1,0 +1,55 @@
+#!/bin/sh
+# Run by swaync when a notification is clicked (scripts, run-on "action"): bring the app that sent it to the front,
+# or start it when it is not running. Downloads open the downloads folder, capture results open their file.
+# Reads SWAYNC_APP_NAME, SWAYNC_DESKTOP_ENTRY, SWAYNC_SUMMARY and SWAYNC_BODY.
+app=$(printf '%s' "${SWAYNC_DESKTOP_ENTRY:-$SWAYNC_APP_NAME}" | tr 'A-Z' 'a-z' | sed 's/\.desktop$//')
+text="$SWAYNC_SUMMARY $SWAYNC_BODY"
+
+# open_files [path]: show a file selected in Nautilus, or open a folder (the home folder by default) there.
+# Always Nautilus: the default handler for folders on this system is the terminal.
+open_files() {
+  target="${1:-$HOME}"
+  if [ -f "$target" ]; then setsid -f nautilus --select "$target"; else setsid -f nautilus "$target"; fi
+  # a new window is not always focused (e.g. when Nautilus was already running): do it explicitly
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    sleep 0.3
+    addr=$(hyprctl clients -j | jq -r '[.[] | select(.class == "org.gnome.Nautilus")] | last | .address // empty')
+    [ -n "$addr" ] && exec hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })"
+  done
+  exit 0
+}
+
+# 1. Results of our own capture tool: show the saved file / its folder
+if [ "$app" = capture ]; then
+  case "$SWAYNC_BODY" in /*) [ -e "$SWAYNC_BODY" ] && open_files "$SWAYNC_BODY" ;; esac
+  exit 0
+fi
+
+# 2. "Download finished" -> the downloads folder
+if printf '%s' "$text" | grep -qiE 'download|pobran|pobiera'; then
+  case "$app" in
+    steam*|*launcher*|heroic*|lutris*) ;;  # game stores: their own app is the better target (below)
+    *) open_files "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")" ;;
+  esac
+fi
+
+# 3. Focus a window of the app, matching its class against the desktop entry / app name
+[ -n "$app" ] || exit 0
+name=$(printf '%s' "$SWAYNC_APP_NAME" | tr 'A-Z' 'a-z')
+addr=$(hyprctl clients -j | jq -r --arg a "$app" --arg n "$name" '
+  [.[] | select(.mapped) | select(
+      ((.class | ascii_downcase) as $c | ($c | contains($a)) or ($a | contains($c)) or ($n != "" and ($c | contains($n))))
+      or ((.initialClass | ascii_downcase) as $c | $c != "" and (($c | contains($a)) or ($n != "" and ($c | contains($n)))))
+    )] | first | .address // empty')
+if [ -n "$addr" ]; then
+  exec hyprctl dispatch "hl.dsp.focus({ window = \"address:$addr\" })"
+fi
+
+# 4. Not running: start it
+for id in "$app" "$name"; do
+  [ -n "$id" ] || continue
+  for dir in "$HOME/.local/share/applications" /usr/share/applications; do
+    [ -f "$dir/$id.desktop" ] && exec gtk-launch "$id"
+  done
+done
+command -v "$app" >/dev/null 2>&1 && exec setsid -f "$app"

@@ -302,28 +302,8 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
-local screenshot_dir = os.getenv("HOME") .. "/Pictures/Screenshots"
-
--- PrintScreen → zaznaczony obszar
-hl.bind(
-	"PRINT",
-	hl.dsp.exec_cmd("hyprshot -m region -o " .. screenshot_dir .. " --clipboard"),
-	{ description = "Screenshot: select area" }
-)
-
--- Super + PrintScreen → aktywne okno
-hl.bind(
-	"SUPER + PRINT",
-	hl.dsp.exec_cmd("hyprshot -m window -o " .. screenshot_dir .. " --clipboard"),
-	{ description = "Screenshot: active window" }
-)
-
--- Shift + PrintScreen → cały monitor
-hl.bind(
-	"SHIFT + PRINT",
-	hl.dsp.exec_cmd("hyprshot -m output -o " .. screenshot_dir .. " --clipboard"),
-	{ description = "Screenshot: entire monitor" }
-)
+-- PrintScreen → screenshot / recording tool
+hl.bind("PRINT", hl.dsp.exec_cmd("~/.local/bin/capture screenshot"), { description = "Screenshot and recording tool" })
 
 -- Fullscreen
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())

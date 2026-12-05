@@ -1,0 +1,121 @@
+#!/bin/sh
+# Usage: capture screenshot [screen|window|region]   (without a target: open the option bar)
+#        capture record [screen|window|region]       (without a target: stop if recording, else open the option bar)
+#        capture stop | status
+#        capture audio system|mic true|false|status  (sound used by the next recording; set in the option bar)
+#        capture elapsed                              (waybar JSON: recording time, empty when idle; click stops)
+# The option bar is a capture-ui overlay that closes before anything is captured.
+SHOT_DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+REC_DIR="${XDG_VIDEOS_DIR:-$HOME/Videos}/Recordings"
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/capture"
+mkdir -p "$STATE_DIR"
+
+# Fail visibly instead of silently when a tool is missing (e.g. removed together with another package).
+for tool in grim slurp wf-recorder wl-copy jq notify-send hyprctl pactl; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    notify-send -u critical -a capture "capture: $tool is missing" "Run taskw apply to install the capture packages" 2>/dev/null
+    echo "capture: $tool is missing" >&2; exit 1
+  }
+done
+
+recording() { pgrep -x wf-recorder >/dev/null; }
+notify() { notify-send -a capture "$@"; }
+
+# Sets GEOM to the "x,y wxh" or output name selected by the user for target screen|window|region.
+select_target() {
+  GRIM_ARGS="" REC_ARGS=""
+  case "$1" in
+    screen)
+      if [ "$(hyprctl monitors -j | jq length)" -gt 1 ]; then
+        out=$(slurp -o -f %o) || return 1 # click a monitor
+      else
+        out=$(hyprctl monitors -j | jq -r '.[0].name')
+      fi
+      GRIM_ARGS="-o $out"; REC_ARGS="-o $out" ;;
+    window)
+      geom=$(hyprctl clients -j | jq -r --argjson ws "$(hyprctl monitors -j | jq '[.[].activeWorkspace.id]')" \
+        '.[] | select(.mapped and (.workspace.id as $w | $ws | index($w))) |
+         "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | slurp -r) || return 1
+      GRIM_ARGS="-g \"$geom\""; REC_ARGS="-g \"$geom\"" ;;
+    region)
+      geom=$(slurp) || return 1
+      GRIM_ARGS="-g \"$geom\""; REC_ARGS="-g \"$geom\"" ;;
+    *) echo "target must be screen, window or region" >&2; return 1 ;;
+  esac
+}
+
+# Only one capture thing at a time: no screenshot during a recording, nothing while an area is being picked.
+busy() {
+  if recording; then notify -i media-record "Recording in progress" "Stop it first: record button in the control center or the timer in waybar"; return 0; fi
+  pgrep -x slurp >/dev/null
+}
+
+screenshot() {
+  busy && exit 0
+  [ -n "$1" ] || exec "$HOME/.local/bin/capture-ui" screenshot
+  sleep 0.3 # let the control center disappear
+  select_target "$1" || exit 0
+  mkdir -p "$SHOT_DIR"
+  file="$SHOT_DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
+  eval grim $GRIM_ARGS '"$file"' || { notify -u critical "Screenshot failed"; exit 1; }
+  wl-copy <"$file"
+  notify -i "$file" "Screenshot saved" "$file"
+}
+
+record() {
+  if recording; then stop; return; fi
+  pgrep -x slurp >/dev/null && exit 0
+  [ -n "$1" ] || exec "$HOME/.local/bin/capture-ui" record
+  sleep 0.3
+  select_target "$1" || exit 0
+
+  sys=$(cat "$STATE_DIR/system" 2>/dev/null); mic=$(cat "$STATE_DIR/mic" 2>/dev/null)
+  audio="" mods=""
+  if [ "$sys" = true ] && [ "$mic" = true ]; then
+    # wf-recorder takes one device: mix both into a temporary combined sink
+    m1=$(pactl load-module module-null-sink sink_name=capture_mix sink_properties=device.description=capture_mix) &&
+    m2=$(pactl load-module module-loopback source="$(pactl get-default-sink).monitor" sink=capture_mix) &&
+    m3=$(pactl load-module module-loopback source="$(pactl get-default-source)" sink=capture_mix) &&
+    audio="--audio=capture_mix.monitor" mods="$m3 $m2 $m1"
+  elif [ "$sys" = true ]; then audio="--audio=$(pactl get-default-sink).monitor"
+  elif [ "$mic" = true ]; then audio="--audio=$(pactl get-default-source)"
+  fi
+
+  mkdir -p "$REC_DIR"
+  file="$REC_DIR/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+  eval wf-recorder $REC_ARGS $audio -x yuv420p -f '"$file"' >/dev/null 2>&1 &
+  rec_pid=$!
+
+  date +%s >"$STATE_DIR/started" # read by `capture elapsed` for the waybar timer
+  wait "$rec_pid"
+  rm -f "$STATE_DIR/started"
+  for m in $mods; do pactl unload-module "$m"; done
+  notify -i media-record "Recording saved" "$file"
+}
+
+stop() { recording && pkill -INT -x wf-recorder; return 0; } # `record` is still waiting on it and reports the file
+
+audio() { # audio system|mic true|false|status
+  case "$1" in system|mic) ;; *) exit 1 ;; esac
+  case "$2" in
+    true|false) echo "$2" >"$STATE_DIR/$1" ;;
+    status) cat "$STATE_DIR/$1" 2>/dev/null || echo false ;;
+    *) exit 1 ;;
+  esac
+}
+
+case "$1" in
+  screenshot) screenshot "$2" ;;
+  record)     record "$2" ;;
+  stop)       stop ;;
+  elapsed)
+    if recording && [ -f "$STATE_DIR/started" ]; then
+      t=$(( $(date +%s) - $(cat "$STATE_DIR/started") ))
+      printf '{"text":"󰑊 %02d:%02d","class":"recording","tooltip":false}\n' $((t / 60)) $((t % 60))
+    else
+      echo '{"text":""}'
+    fi ;;
+  status)     recording && echo true || echo false ;;
+  audio)      audio "$2" "$3" ;;
+  *) echo "usage: capture screenshot|record|stop|status|audio" >&2; exit 1 ;;
+esac

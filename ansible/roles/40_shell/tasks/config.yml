@@ -4,3 +4,22 @@
   vars:
     deploy_items: "{{ shell_files }}"
     deploy_root: "{{ role_path }}/files"
+
+- name: Render zsh (.zshenv, .zshrc) and Starship config
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ home }}/{{ item.dest }}"
+    backup: true
+    mode: "0644"
+  loop:
+    - { src: zshenv.j2, dest: .zshenv }
+    - { src: zshrc.j2, dest: .zshrc }
+    - { src: starship.toml.j2, dest: .config/starship.toml }
+  loop_control:
+    label: "{{ item.dest }}"
+
+- name: Set the login shell
+  become: true
+  ansible.builtin.user:
+    name: "{{ user }}"
+    shell: "{{ shell_login_shell }}"

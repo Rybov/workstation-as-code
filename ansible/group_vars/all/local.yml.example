@@ -25,6 +25,11 @@ git_user_email: you@example.com
 # hardware_solaar_enabled: false
 # storage_zram_size: "ram / 2"
 
+# Optional: shell (see roles/40_shell/defaults/main.yml)
+# shell_login_shell: /usr/bin/bash
+# shell_history_size: 100000
+# shell_starship_cmd_duration_ms: 1000
+
 # Optional: desktop preferences and theme (see roles/35_desktop/defaults/main.yml)
 # desktop_kb_layout: us
 # desktop_terminal: foot

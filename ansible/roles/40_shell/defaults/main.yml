@@ -1,12 +1,29 @@
 ---
-# Bash and command-line utilities
+# zsh without a framework: plugins from pacman, Starship prompt, lazy-loaded version managers.
+# (bash stays installed with a minimal .bashrc as a fallback.)
 shell_packages:
+  shell:
+    - zsh
+    - zsh-completions
+    - zsh-autosuggestions             # grey inline suggestions from history/completions (Right or End accepts)
+    - zsh-syntax-highlighting         # colors valid/invalid commands while typing
+    - zsh-history-substring-search    # Up/Down search history by what is already typed
+    - starship                        # fast prompt: directory, git, language versions, command duration
+  cli:
+    - zoxide                          # `z dir` jumps to frequently used directories, `zi` picks interactively
+    - eza                             # modern ls (aliased: ls, ll, la, lt)
+    - bat                             # cat with syntax highlighting (aliased: cat)
+    - ripgrep
+    - fd
+    - fzf                             # Ctrl+R history search, Ctrl+T file picker, Alt+C cd
   monitors:
     - btop
     - htop
     - fastfetch
-  search:
-    - fd
-    - fzf
 shell_files:
   - { src: bashrc, dest: .bashrc }
+
+# Login shell for the user (applies at the next login). Set to /usr/bin/bash to keep bash.
+shell_login_shell: /usr/bin/zsh
+shell_history_size: 50000
+shell_starship_cmd_duration_ms: 2000   # show how long a command took when it ran longer than this
