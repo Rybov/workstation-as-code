@@ -1,0 +1,60 @@
+---
+# Creates one btrfs subvolume (item: {path, owner?, group?, mode?}) unless the path already exists.
+# A subvolume nested in another one needs no fstab entry and is left out of the parent's snapshots, which is the point.
+# A path that already exists as a plain directory is never touched: moving existing data is a manual job (see README).
+- name: "Subvolume {{ item.path }}: look at the path"
+  become: true
+  ansible.builtin.stat:
+    path: "{{ item.path }}"
+  register: storage_subvolume_stat
+
+- name: "Subvolume {{ item.path }}: check the filesystem is btrfs"
+  become: true
+  ansible.builtin.shell:
+    cmd: |
+      d="{{ item.path | dirname }}"
+      while [ ! -e "$d" ]; do d=$(dirname "$d"); done
+      stat -f -c %T "$d"
+  register: storage_subvolume_fs
+  changed_when: false
+  check_mode: false
+  failed_when: false
+  when: not storage_subvolume_stat.stat.exists
+
+- name: "Subvolume {{ item.path }}: create the parent directory"
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.path | dirname }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default(item.owner | default('root')) }}"
+    mode: "0755"
+  when:
+    - not storage_subvolume_stat.stat.exists
+    - storage_subvolume_fs.stdout | default('') == 'btrfs'
+
+- name: "Subvolume {{ item.path }}: create it"
+  become: true
+  ansible.builtin.command:
+    cmd: "btrfs subvolume create {{ item.path }}"
+  when:
+    - not storage_subvolume_stat.stat.exists
+    - storage_subvolume_fs.stdout | default('') == 'btrfs'
+  register: storage_subvolume_created
+
+- name: "Subvolume {{ item.path }}: set owner and mode"
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default(item.owner | default('root')) }}"
+    mode: "{{ item.mode | default('0755') }}"
+  when: storage_subvolume_created is changed
+
+- name: "Subvolume {{ item.path }}: already a directory, left alone"
+  ansible.builtin.debug:
+    msg: >-
+      {{ item.path }} exists, so it was not converted. If it is a plain directory it is still part of the parent's
+      snapshots; see "Moving data into a subvolume" in the README.
+  when: storage_subvolume_stat.stat.exists

@@ -20,7 +20,7 @@ hardware_cpu_packages:
   amd: [amd-ucode]
   intel: [intel-ucode]
 hardware_gpu_packages:
-  nvidia: [nvidia-open, libva-nvidia-driver]
+  nvidia: [nvidia-open, nvidia-open-lts, libva-nvidia-driver]   # -lts: modules for the linux-lts fallback kernel
   amd: [vulkan-radeon, libva-mesa-driver]      # mesa itself comes in with the desktop stack
   intel: [vulkan-intel, intel-media-driver]
 

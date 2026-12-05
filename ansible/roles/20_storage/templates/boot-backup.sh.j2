@@ -1,0 +1,8 @@
+#!/bin/sh
+# Copies the EFI system partition (kernel, initramfs, bootloader; FAT, so outside btrfs) into the root subvolume.
+# Run by pacman hooks right before and right after every transaction, so that each snapper snapshot taken by
+# snap-pac contains the kernel that matches its /usr/lib/modules. See "Rolling back an update" in the README.
+set -eu
+dest=/var/lib/boot-backup
+mkdir -p "$dest"
+rsync -rt --delete --modify-window=1 "{{ storage_esp_path }}/" "$dest/"

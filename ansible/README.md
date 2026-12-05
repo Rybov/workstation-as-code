@@ -27,7 +27,7 @@ ansible/
 |---|---|
 | `10_base` | core system, basic tools, time sync, pacman tuning, timezone and locale |
 | `15_hardware` | CPU microcode, NVIDIA, bootloader + pacman hook, Wi-Fi modprobe fix, disk health, bluetooth, solaar (bare metal only) |
-| `20_storage` | btrfs, LVM, snapper (root and home configs), zram swap config (bare metal only) |
+| `20_storage` | btrfs, LVM, snapper + snap-pac (root only: timeline snapshots and pre/post snapshots around updates), zram swap config (bare metal only) |
 | `25_network` | NetworkManager, Wi-Fi, firewall |
 | `30_audio` | PipeWire and codecs |
 | `35_desktop` | Hyprland, waybar, rofi, terminal, files, fonts, keyring |
@@ -70,6 +70,66 @@ Everything that differs between people or machines is a variable with a default 
 Files that use these variables are Jinja templates in `roles/<role>/templates/` and are rendered into
 `$HOME` (or `/etc`) by `apply`; plain files stay in `files/`. Edit the template, not the rendered file.
 Not variables on purpose: the Limine config and LVM/btrfs layout from archinstall (see `vm/archinstall-notes.md`).
+
+## Snapshots: what exists and how to use them
+
+Only the root subvolume `@` (`/`) is snapshotted, by snapper (config `root`, `snapper -c root ...`). `/home`, `/var/log`, the pacman cache and the data directories in `storage_subvolumes` are separate subvolumes and are not included. Snapshots live in `/.snapshots/<N>/snapshot`.
+
+Where they come from:
+- **pre/post pairs** around every pacman transaction (snap-pac). The `pre` snapshot of the bad update is the one to go back to.
+- **timeline** snapshots (hourly, daily, monthly, yearly) with snapper's default limits. Old ones are removed by `snapper-cleanup.timer`.
+
+The kernel lives on the EFI partition (`/boot`, FAT), outside btrfs. Pacman hooks (`00-boot-backup-pre`, `zy-boot-backup-post`) copy it into `/var/lib/boot-backup` before and after each transaction, so every snapshot holds the kernel that matches its `/usr/lib/modules`.
+
+### Look at snapshots
+
+```
+sudo snapper -c root list                      # numbers, dates, pre/post pairs
+sudo snapper -c root status 530..531           # files changed between two snapshots (pre..post of an update)
+sudo snapper -c root diff 530..0 /etc/fstab    # one file: snapshot 530 versus now (0 = the live system)
+sudo btrfs filesystem du -s -h /.snapshots/*/snapshot   # "Exclusive" = what removing it would free
+```
+
+### Get one file back (the system keeps running)
+
+```
+sudo cp -a /.snapshots/530/snapshot/etc/pacman.conf /etc/pacman.conf
+sudo snapper -c root undochange 530..0 /etc/pacman.conf   # same, via snapper
+```
+
+### Undo a bad update that still boots
+
+Prefer fixing it with pacman (`pacman -U /var/cache/pacman/pkg/<old>.pkg.tar.zst`, the cache is kept). If you really want the whole system back, use the procedure below: a running system cannot replace its own `@`.
+
+### Go back to a snapshot (system broken or unwanted update)
+
+Boot a live USB, then (names are this machine's: btrfs on LVM `ArchinstallVg-root`, ESP `/dev/nvme0n1p1`; `N` = the snapshot, e.g. the `pre` one of the bad update):
+
+```
+vgchange -ay                                   # activate the LVM volume group
+mount -o subvolid=5 /dev/mapper/ArchinstallVg-root /mnt
+mv /mnt/@ /mnt/@.broken
+btrfs subvolume snapshot /mnt/@.broken/.snapshots/N/snapshot /mnt/@
+rmdir /mnt/@/.snapshots && mv /mnt/@.broken/.snapshots /mnt/@/.snapshots
+mount /dev/nvme0n1p1 /mnt2
+rsync -rt --delete --modify-window=1 /mnt/@/var/lib/boot-backup/ /mnt2/   # matching kernel back on the ESP
+umount /mnt2 /mnt
+```
+
+Reboot. When the system works, remove the old tree (from the live USB or after mounting the top level again): `btrfs subvolume delete /mnt/@.broken`. `/home` and your other subvolumes were never touched, so files saved since the snapshot stay. Packages installed since then disappear, and `/etc` returns to its state at `N`.
+
+This procedure has not been tried on this machine: run it once, from a live USB with a spare snapshot, before you depend on it. `snapper rollback` is deliberately not used; it only works with the openSUSE subvolume layout, and this system boots `rootflags=subvol=@`.
+
+### Housekeeping
+
+```
+sudo snapper -c root create -d "before X"       # your own restore point
+sudo snapper -c root delete 100-120            # remove snapshots by number
+sudo snapper -c root cleanup timeline          # apply the retention limits now (also: cleanup number)
+sudo btrfs filesystem usage /                  # real free space (df is misleading on btrfs)
+```
+
+Limits live in `/etc/snapper/configs/root` (not managed by Ansible).
 
 ## Behavior to know
 

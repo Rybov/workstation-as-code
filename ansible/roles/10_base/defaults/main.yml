@@ -5,6 +5,7 @@ base_packages:
     - base
     - base-devel
     - linux
+    - linux-lts     # fallback kernel (a second Limine entry; needs nvidia-open-lts on NVIDIA machines)
     - linux-firmware
     - sudo
   mirrors:

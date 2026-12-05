@@ -1,0 +1,13 @@
+# Runs after the kernel/initramfs hooks (90-mkinitcpio-install, 99-limine) and before snap-pac's post snapshot
+# (zz-snap-pac-post.hook), so that snapshot holds the new /boot
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Backing up the new /boot into the root subvolume...
+When = PostTransaction
+Exec = /usr/local/bin/boot-backup

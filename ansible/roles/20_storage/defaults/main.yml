@@ -6,14 +6,28 @@ storage_packages:
     - lvm2
   snapshots:
     - snapper
+    - snap-pac      # pre/post snapshot around every pacman transaction
+    - rsync         # boot-backup hook
   swap:
     - zram-generator
 storage_system_services:
-  - snapper-timeline.timer
+  - snapper-timeline.timer   # periodic snapshots, snapper's default retention (hourly/daily/monthly/yearly)
   - snapper-cleanup.timer
+# EFI system partition (outside btrfs); copied into the root subvolume around every pacman transaction
+storage_esp_path: "{{ hardware_esp_path | default('/boot') }}"
 storage_zram_algorithm: zstd
 storage_zram_size: ""      # e.g. "ram / 2"; empty = zram-generator default (min(ram / 2, 4 GiB))
 # snapper configs: name -> subvolume (created once with `snapper create-config`)
+# /home is deliberately not snapshotted: games, Docker and caches there change constantly and fill the disk.
 storage_snapper_configs:
   root: /
-  home: /home
+# Big data that is not part of the system state gets its own subvolume: a snapshot of `/` does not include nested
+# subvolumes, and rolling back the system should not roll back container volumes or VM disks.
+# /var/lib/pacman stays in `/` on purpose (it has to match /usr). /home is not snapshotted at all.
+# Created only when the path does not exist yet, on a fresh install; an existing directory is reported and left
+# alone. Nested subvolumes need no fstab entry.
+storage_subvolumes:
+  - { path: /var/lib/docker }
+  - { path: /var/lib/containerd }       # Docker's image store (containerd snapshotter)
+  - { path: /var/lib/libvirt/images }   # VM disks
+  - { path: /var/lib/flatpak }

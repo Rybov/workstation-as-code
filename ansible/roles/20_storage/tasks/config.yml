@@ -29,3 +29,37 @@
     cmd: "snapper -c {{ item.key }} create-config {{ item.value }}"
     creates: "/etc/snapper/configs/{{ item.key }}"
   loop: "{{ storage_snapper_configs | dict2items }}"
+
+- name: Install the boot-backup script
+  become: true
+  ansible.builtin.template:
+    src: boot-backup.sh.j2
+    dest: /usr/local/bin/boot-backup
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Ensure the pacman hooks directory exists
+  become: true
+  ansible.builtin.file:
+    path: /etc/pacman.d/hooks
+    state: directory
+    mode: "0755"
+
+- name: Back up /boot into the root subvolume around every pacman transaction (hooks)
+  become: true
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/pacman.d/hooks/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - 00-boot-backup-pre.hook
+    - zy-boot-backup-post.hook
+
+- name: Create data subvolumes (kept out of the root snapshots)
+  ansible.builtin.include_tasks: subvolume.yml
+  loop: "{{ storage_subvolumes }}"
+  loop_control:
+    label: "{{ item.path }}"
